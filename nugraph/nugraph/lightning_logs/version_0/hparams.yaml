@@ -1,0 +1,29 @@
+event_classes:
+- cc_nue
+- cc_numu
+- cc_nutau
+- nc
+event_head: false
+filter_head: true
+hit_features: 128
+in_features: 5
+instance_features: 8
+instance_head: false
+interaction_features: 32
+lr: 0.001
+nexus_features: 32
+num_iters: 5
+planes:
+- u
+- v
+- y
+semantic_classes:
+- MIP
+- HIP
+- shower
+- michel
+- diffuse
+semantic_head: true
+spacepoint_head: false
+use_checkpointing: true
+vertex_head: false

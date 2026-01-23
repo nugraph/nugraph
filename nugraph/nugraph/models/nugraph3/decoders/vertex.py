@@ -5,7 +5,7 @@ from torch import nn
 from torch_geometric.data import Batch
 from pytorch_lightning.loggers import TensorBoardLogger
 from ....util import LogCoshLoss
-from ..types import Data
+from ..nugraph_types import Data
 
 class VertexDecoder(nn.Module):
     """

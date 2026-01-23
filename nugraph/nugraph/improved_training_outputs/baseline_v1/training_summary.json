@@ -1,0 +1,173 @@
+{
+  "experiment_name": "baseline_v1",
+  "training_completed_at": "2025-12-21T11:34:48.693622",
+  "model_info": {
+    "model_type": "NuGraph3_Baseline",
+    "training_mode": "baseline",
+    "epochs_trained": 15,
+    "target_energy_mev": 40.0,
+    "regularization_lambda": 0.0,
+    "total_training_time_hours": 84.61588797397084,
+    "batch_size": 4,
+    "learning_rate": 0.001,
+    "approach": "none",
+    "sigma": "not_applicable",
+    "high_energy_penalty": "not_applicable"
+  },
+  "physics_validation": {
+    "total_michel_predicted": 61021976,
+    "total_michel_ground_truth": 34934592,
+    "detection_ratio": 1.7467493537637422
+  },
+  "energy_analysis": {
+    "true_michel_clusters": 784,
+    "predicted_michel_clusters": 939,
+    "validated_michel_clusters": 745,
+    "true_energy_stats": {
+      "mean": 39.15427270294072,
+      "std": 20.386623134441315,
+      "min": 0.18922552466392517,
+      "max": 103.99870300292969
+    },
+    "predicted_energy_stats": {
+      "mean": 22.495681928559996,
+      "std": 50.76840029467031,
+      "min": 0.6079338788986206,
+      "max": 607.9512329101562
+    },
+    "validated_energy_stats": {
+      "mean": 21.344299865329024,
+      "std": 29.42982603283014,
+      "min": 0.5494290590286255,
+      "max": 293.251708984375
+    }
+  },
+  "fragmentation_analysis": {
+    "total_true_michel_particles": 584312,
+    "average_instances_per_particle": 1.4612535768562,
+    "perfect_clustering_would_be": 1.0,
+    "fragmentation_ratios": {
+      "1_instance": 346544,
+      "2_instances": 208599,
+      "3_instances": 26769,
+      "4+_instances": 2400
+    }
+  },
+  "improvements_applied": [
+    "Updated target energy to 40 MeV (matches actual data)",
+    "REMOVED all hard thresholds - pure max probability approach",
+    "Added anti-fragmentation regularization (Option 1)",
+    "Added impurity penalty for low-purity clusters",
+    "Ground truth validation penalty",
+    "Comprehensive SP node fixes",
+    "Full dataset analysis after training",
+    "Three-way energy spectrum analysis",
+    "Confusion matrix generation",
+    "Overlap-based validation filtering",
+    "Reduced sigma to 10.0 for tighter energy constraint",
+    "Strong penalty for clusters \u2265100 MeV",
+    "Fragmentation metrics tracking",
+    "Comprehensive bounds checking to prevent CUDA errors"
+  ],
+  "epoch_progression": {
+    "epochs": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "fragmentation": [
+      1.5962376949701083,
+      1.5595532383477908,
+      1.5283937870353743,
+      1.492972632620477,
+      1.4599113391390446,
+      1.4328217343430485,
+      1.410852363669154,
+      1.378272516489206,
+      1.362853104175548
+    ],
+    "true_energy_mean": [
+      40.42419521281632,
+      40.42368568439449,
+      40.42355863966756,
+      40.42389170990043,
+      40.42389170990043,
+      40.42389170990043,
+      40.4239835858606,
+      40.42363195738133,
+      40.42373728383579
+    ],
+    "predicted_energy_mean": [
+      19.723406974898317,
+      21.673595795151538,
+      23.04168952405343,
+      22.769183087478925,
+      23.275725365844583,
+      22.99713990205913,
+      23.233164901785603,
+      24.870378714512523,
+      24.376220737474526
+    ],
+    "validated_energy_mean": [
+      16.61298989475466,
+      17.593721816458995,
+      18.746422360264397,
+      18.353768831611838,
+      19.475425532565062,
+      20.158370984112942,
+      19.877520291132566,
+      21.274562926585865,
+      21.372676513964752
+    ],
+    "true_michel_count": [
+      66983,
+      66984,
+      66984,
+      66985,
+      66985,
+      66985,
+      66984,
+      66984,
+      66984
+    ],
+    "predicted_michel_count": [
+      11169,
+      10928,
+      10868,
+      10684,
+      11219,
+      11592,
+      11463,
+      11346,
+      11168
+    ],
+    "fragmentation_loss": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "energy_loss": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+}
