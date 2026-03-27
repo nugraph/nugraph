@@ -3,7 +3,7 @@ import torch
 from torch import nn
 from torch.utils.checkpoint import checkpoint
 from torch_geometric.nn import MessagePassing
-from .types import T, TD, Data
+from .nugraph_types import T, TD, Data
 
 class NuGraphBlock(MessagePassing): # pylint: disable=abstract-method
     """

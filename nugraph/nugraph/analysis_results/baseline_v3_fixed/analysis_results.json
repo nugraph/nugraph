@@ -1,0 +1,411 @@
+{
+  "statistics": {
+    "total_instances": 72,
+    "mean_total_energy": 0,
+    "mean_michel_energy": 0,
+    "mean_purity": 0,
+    "mean_hit_fraction": 0
+  },
+  "batch_results": [
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 1,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    },
+    {
+      "num_instances": 0,
+      "instance_details": []
+    }
+  ]
+}

@@ -7,7 +7,7 @@ from torchmetrics.functional.clustering import adjusted_rand_score
 from torch_geometric.data import Batch
 from torch_geometric.utils import cumsum, unbatch
 from ....util import ObjCondensationLoss
-from ..types import Data, N_IT, E_H_IT, N_IP, E_H_IP
+from ..nugraph_types import Data, N_IT, E_H_IT, N_IP, E_H_IP
 
 class InstanceDecoder(nn.Module):
     """

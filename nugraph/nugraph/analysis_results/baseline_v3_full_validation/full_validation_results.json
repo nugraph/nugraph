@@ -1,0 +1,23 @@
+{
+  "batches_info": {
+    "processed": 16488,
+    "skipped": 200
+  },
+  "instance_counts": {
+    "true_michel_particles": 3670,
+    "predicted_instances": 12249,
+    "validated_instances": 3589
+  },
+  "energy_stats": {
+    "true_mean": 40.2518847179825,
+    "true_std": 21.39141135777869,
+    "predicted_mean": 15.400044812138574,
+    "predicted_std": 22.819490095522976,
+    "validated_mean": 34.96583558936227,
+    "validated_std": 24.35339017787694
+  },
+  "purity_stats": {
+    "true_mean": 0.21648143394905947,
+    "pred_mean": 0.11830887890317533
+  }
+}

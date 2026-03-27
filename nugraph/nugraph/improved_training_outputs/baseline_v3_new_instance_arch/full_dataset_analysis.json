@@ -1,0 +1,22 @@
+{
+  "analysis_type": "full_validation_dataset",
+  "total_batches_analyzed": 4172,
+  "energy_analysis": {
+    "true_michel_clusters": 0,
+    "predicted_michel_clusters": 0,
+    "validated_michel_clusters": 0,
+    "true_energy_mean": 0,
+    "predicted_energy_mean": 0,
+    "validated_energy_mean": 0
+  },
+  "fragmentation_analysis": {
+    "total_true_michel_particles": 3549,
+    "average_instances_per_particle": 1.192166807551423,
+    "distribution": {
+      "1_instance": 2932,
+      "2_instances": 555,
+      "3_instances": 59,
+      "4+_instances": 3
+    }
+  }
+}

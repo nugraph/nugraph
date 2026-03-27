@@ -8,7 +8,7 @@ from torch.optim.lr_scheduler import OneCycleLR
 
 from pytorch_lightning import LightningModule
 
-from .types import Data
+from .nugraph_types import Data
 from .transform import Transform
 from .encoder import Encoder
 from .core import NuGraphCore

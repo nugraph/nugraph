@@ -1,0 +1,1093 @@
+{
+  "total_instances": 83,
+  "mean_total_energy": 622.2369770046906,
+  "mean_michel_energy": 9.783394897637617,
+  "mean_purity": 0.04781394542851167,
+  "all_details": [
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 2068,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 13,
+        "total_energy_mev": 1259.5993090503125,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.006286266924564797,
+        "avg_michel_prob": 0.15664738416671753
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 317,
+        "num_true_michel_hits": 32,
+        "num_predicted_michel_hits": 12,
+        "total_energy_mev": 226.90532278210938,
+        "michel_only_energy_mev": 20.785307551435547,
+        "purity": 0.10094637223974763,
+        "hit_level_michel_fraction": 0.03785488958990536,
+        "avg_michel_prob": 0.162195086479187
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 411,
+        "num_true_michel_hits": 79,
+        "num_predicted_michel_hits": 78,
+        "total_energy_mev": 420.33807231570313,
+        "michel_only_energy_mev": 57.57008867805664,
+        "purity": 0.1922141119221411,
+        "hit_level_michel_fraction": 0.1897810218978102,
+        "avg_michel_prob": 0.1949566900730133
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 711,
+        "num_true_michel_hits": 2,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 537.6416359972657,
+        "michel_only_energy_mev": 0.8984707287757874,
+        "purity": 0.0028129395218002813,
+        "hit_level_michel_fraction": 0.0014064697609001407,
+        "avg_michel_prob": 0.1504693627357483
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 344,
+        "num_true_michel_hits": 20,
+        "num_predicted_michel_hits": 46,
+        "total_energy_mev": 446.507857078125,
+        "michel_only_energy_mev": 17.91578863560547,
+        "purity": 0.05813953488372093,
+        "hit_level_michel_fraction": 0.13372093023255813,
+        "avg_michel_prob": 0.18483008444309235
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 230,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 7,
+        "total_energy_mev": 224.46497301089846,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.030434782608695653,
+        "avg_michel_prob": 0.16191017627716064
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 885,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 32,
+        "total_energy_mev": 661.9388470994531,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.03615819209039548,
+        "avg_michel_prob": 0.1634843796491623
+      }
+    ],
+    [
+      {
+        "instance_id": 1,
+        "num_hits": 895,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 4,
+        "total_energy_mev": 411.0245512171094,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.004469273743016759,
+        "avg_michel_prob": 0.1592649519443512
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1621,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 1038.5209823095313,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0006169031462060457,
+        "avg_michel_prob": 0.15142008662223816
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 880,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 37,
+        "total_energy_mev": 604.4126581313282,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.042045454545454546,
+        "avg_michel_prob": 0.17148242890834808
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1474,
+        "num_true_michel_hits": 36,
+        "num_predicted_michel_hits": 76,
+        "total_energy_mev": 1407.0309243770314,
+        "michel_only_energy_mev": 28.710376268906252,
+        "purity": 0.024423337856173677,
+        "hit_level_michel_fraction": 0.051560379918588875,
+        "avg_michel_prob": 0.181865394115448
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1360,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 37,
+        "total_energy_mev": 1140.8179113407814,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.027205882352941177,
+        "avg_michel_prob": 0.1602744460105896
+      }
+    ],
+    [
+      {
+        "instance_id": 1,
+        "num_hits": 166,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 120.73985444990235,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.006024096385542169,
+        "avg_michel_prob": 0.1512133926153183
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 2145,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 7,
+        "total_energy_mev": 1708.7536023818752,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0032634032634032634,
+        "avg_michel_prob": 0.15752245485782623
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 458,
+        "num_true_michel_hits": 18,
+        "num_predicted_michel_hits": 57,
+        "total_energy_mev": 440.96913258507817,
+        "michel_only_energy_mev": 16.860183787131348,
+        "purity": 0.039301310043668124,
+        "hit_level_michel_fraction": 0.12445414847161572,
+        "avg_michel_prob": 0.1851227879524231
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1293,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 599.1120276082813,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0007733952049497294,
+        "avg_michel_prob": 0.15134835243225098
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 229,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 154.78451333832032,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.004366812227074236,
+        "avg_michel_prob": 0.1654662787914276
+      },
+      {
+        "instance_id": 1,
+        "num_hits": 5,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 5,
+        "total_energy_mev": 3.6013630491168214,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 1.0,
+        "avg_michel_prob": 0.27023568749427795
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 422,
+        "num_true_michel_hits": 47,
+        "num_predicted_michel_hits": 41,
+        "total_energy_mev": 331.01640264765626,
+        "michel_only_energy_mev": 33.91563650104492,
+        "purity": 0.11137440758293839,
+        "hit_level_michel_fraction": 0.0971563981042654,
+        "avg_michel_prob": 0.17135393619537354
+      }
+    ],
+    [
+      {
+        "instance_id": 1,
+        "num_hits": 301,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 411.31722351140627,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0033222591362126247,
+        "avg_michel_prob": 0.15394487977027893
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 3039,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 5,
+        "total_energy_mev": 1982.2152338965627,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0016452780519907865,
+        "avg_michel_prob": 0.15024574100971222
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1513,
+        "num_true_michel_hits": 74,
+        "num_predicted_michel_hits": 50,
+        "total_energy_mev": 1013.8881467509376,
+        "michel_only_energy_mev": 43.828682684897466,
+        "purity": 0.048909451421017845,
+        "hit_level_michel_fraction": 0.03304692663582287,
+        "avg_michel_prob": 0.15770068764686584
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1382,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 10,
+        "total_energy_mev": 948.8491130693751,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.00723589001447178,
+        "avg_michel_prob": 0.15275831520557404
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 2834,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 18,
+        "total_energy_mev": 1625.3018473709376,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.006351446718419196,
+        "avg_michel_prob": 0.15191559493541718
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1777,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 8,
+        "total_energy_mev": 1288.76418710875,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.004501969611705121,
+        "avg_michel_prob": 0.1628473550081253
+      }
+    ],
+    [
+      {
+        "instance_id": 1,
+        "num_hits": 1292,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 4,
+        "total_energy_mev": 868.9562458981251,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0030959752321981426,
+        "avg_michel_prob": 0.15259414911270142
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1033,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 30,
+        "total_energy_mev": 741.4015753740625,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.02904162633107454,
+        "avg_michel_prob": 0.1586059033870697
+      }
+    ],
+    [],
+    [],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1500,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 9,
+        "total_energy_mev": 986.7382659454688,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.006,
+        "avg_michel_prob": 0.16132578253746033
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1920,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 5,
+        "total_energy_mev": 1964.41535047625,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0026041666666666665,
+        "avg_michel_prob": 0.1670607626438141
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1599,
+        "num_true_michel_hits": 39,
+        "num_predicted_michel_hits": 28,
+        "total_energy_mev": 1098.1460095475002,
+        "michel_only_energy_mev": 35.87555070498047,
+        "purity": 0.024390243902439025,
+        "hit_level_michel_fraction": 0.017510944340212633,
+        "avg_michel_prob": 0.15427589416503906
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1275,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 4,
+        "total_energy_mev": 831.1291571514063,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.003137254901960784,
+        "avg_michel_prob": 0.1517697274684906
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 865,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 34,
+        "total_energy_mev": 495.44746467351564,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.03930635838150289,
+        "avg_michel_prob": 0.16455909609794617
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 5,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 5,
+        "total_energy_mev": 4.027975961433716,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 1.0,
+        "avg_michel_prob": 0.34425631165504456
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 469,
+        "num_true_michel_hits": 85,
+        "num_predicted_michel_hits": 94,
+        "total_energy_mev": 374.1127495888672,
+        "michel_only_energy_mev": 56.09464216822266,
+        "purity": 0.1812366737739872,
+        "hit_level_michel_fraction": 0.20042643923240938,
+        "avg_michel_prob": 0.20127041637897491
+      },
+      {
+        "instance_id": 1,
+        "num_hits": 7,
+        "num_true_michel_hits": 1,
+        "num_predicted_michel_hits": 0,
+        "total_energy_mev": 3.4098714057019044,
+        "michel_only_energy_mev": 0.9878358940904236,
+        "purity": 0.14285714285714285,
+        "hit_level_michel_fraction": 0.0,
+        "avg_michel_prob": 0.17280831933021545
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 616,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 24,
+        "total_energy_mev": 437.4665924417969,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.03896103896103896,
+        "avg_michel_prob": 0.1628590077161789
+      },
+      {
+        "instance_id": 2,
+        "num_hits": 5,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 4,
+        "total_energy_mev": 5.156297679416504,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.8,
+        "avg_michel_prob": 0.2552381157875061
+      }
+    ],
+    [],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 457,
+        "num_true_michel_hits": 7,
+        "num_predicted_michel_hits": 10,
+        "total_energy_mev": 320.99896634488283,
+        "michel_only_energy_mev": 2.77479548071106,
+        "purity": 0.015317286652078774,
+        "hit_level_michel_fraction": 0.02188183807439825,
+        "avg_michel_prob": 0.15917086601257324
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 789,
+        "num_true_michel_hits": 55,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 865.9771676881251,
+        "michel_only_energy_mev": 44.469524310229495,
+        "purity": 0.0697084917617237,
+        "hit_level_michel_fraction": 0.0012674271229404308,
+        "avg_michel_prob": 0.16875092685222626
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1418,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 3,
+        "total_energy_mev": 994.1694473307813,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0021156558533145277,
+        "avg_michel_prob": 0.1509024053812027
+      },
+      {
+        "instance_id": 1,
+        "num_hits": 17,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 7,
+        "total_energy_mev": 10.320766653826905,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.4117647058823529,
+        "avg_michel_prob": 0.23200085759162903
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1562,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 1381.8065741117189,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0006402048655569782,
+        "avg_michel_prob": 0.1654515564441681
+      },
+      {
+        "instance_id": 2,
+        "num_hits": 5,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 1.804125455668335,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.2,
+        "avg_michel_prob": 0.2054494321346283
+      }
+    ],
+    [
+      {
+        "instance_id": 2,
+        "num_hits": 505,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 29,
+        "total_energy_mev": 407.2690815992188,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.05742574257425743,
+        "avg_michel_prob": 0.1639050543308258
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 611,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 5,
+        "total_energy_mev": 632.4323894868751,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.008183306055646482,
+        "avg_michel_prob": 0.16157911717891693
+      }
+    ],
+    [],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 141,
+        "num_true_michel_hits": 2,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 136.4606802731836,
+        "michel_only_energy_mev": 0.710521817046814,
+        "purity": 0.014184397163120567,
+        "hit_level_michel_fraction": 0.0070921985815602835,
+        "avg_michel_prob": 0.1613403707742691
+      },
+      {
+        "instance_id": 1,
+        "num_hits": 71,
+        "num_true_michel_hits": 69,
+        "num_predicted_michel_hits": 71,
+        "total_energy_mev": 46.63062803223633,
+        "michel_only_energy_mev": 43.58084866169922,
+        "purity": 0.971830985915493,
+        "hit_level_michel_fraction": 1.0,
+        "avg_michel_prob": 0.36807751655578613
+      }
+    ],
+    [
+      {
+        "instance_id": 1,
+        "num_hits": 1476,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 805.1918860315626,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0006775067750677507,
+        "avg_michel_prob": 0.14918890595436096
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 351,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 3,
+        "total_energy_mev": 301.178346554375,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.008547008547008548,
+        "avg_michel_prob": 0.1862143725156784
+      }
+    ],
+    [
+      {
+        "instance_id": 1,
+        "num_hits": 834,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 3,
+        "total_energy_mev": 655.32171299,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0035971223021582736,
+        "avg_michel_prob": 0.15991926193237305
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 245,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 6,
+        "total_energy_mev": 183.40022819937502,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.024489795918367346,
+        "avg_michel_prob": 0.18619516491889954
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 431,
+        "num_true_michel_hits": 77,
+        "num_predicted_michel_hits": 81,
+        "total_energy_mev": 371.1533839989063,
+        "michel_only_energy_mev": 58.609957740439455,
+        "purity": 0.17865429234338748,
+        "hit_level_michel_fraction": 0.18793503480278423,
+        "avg_michel_prob": 0.19571654498577118
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 108,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 31,
+        "total_energy_mev": 145.46895065652345,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.28703703703703703,
+        "avg_michel_prob": 0.21581357717514038
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 108,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 3,
+        "total_energy_mev": 110.07825327802735,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.027777777777777776,
+        "avg_michel_prob": 0.1638467162847519
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1045,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 2,
+        "total_energy_mev": 1020.1586200325,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0019138755980861245,
+        "avg_michel_prob": 0.15316732227802277
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 780,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 21,
+        "total_energy_mev": 495.33844413046876,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.026923076923076925,
+        "avg_michel_prob": 0.15475228428840637
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 344,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 2,
+        "total_energy_mev": 309.68462565445316,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.005813953488372093,
+        "avg_michel_prob": 0.15647614002227783
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 223,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 2,
+        "total_energy_mev": 165.6242993553125,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.008968609865470852,
+        "avg_michel_prob": 0.15404659509658813
+      },
+      {
+        "instance_id": 1,
+        "num_hits": 45,
+        "num_true_michel_hits": 17,
+        "num_predicted_michel_hits": 42,
+        "total_energy_mev": 26.945084490405275,
+        "michel_only_energy_mev": 12.880572435561524,
+        "purity": 0.37777777777777777,
+        "hit_level_michel_fraction": 0.9333333333333333,
+        "avg_michel_prob": 0.3297218680381775
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1422,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 6,
+        "total_energy_mev": 1121.901236539844,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.004219409282700422,
+        "avg_michel_prob": 0.1525505632162094
+      },
+      {
+        "instance_id": 1,
+        "num_hits": 7,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 4.652164505999146,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.14285714285714285,
+        "avg_michel_prob": 0.20939740538597107
+      }
+    ],
+    [],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1303,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 31,
+        "total_energy_mev": 971.116706434375,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.023791250959324637,
+        "avg_michel_prob": 0.1615757942199707
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 595,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 555.02027275,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0016806722689075631,
+        "avg_michel_prob": 0.1705433577299118
+      }
+    ],
+    [
+      {
+        "instance_id": 1,
+        "num_hits": 1092,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 710.3803991303125,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0009157509157509158,
+        "avg_michel_prob": 0.1519579291343689
+      }
+    ],
+    [
+      {
+        "instance_id": 1,
+        "num_hits": 1054,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 71,
+        "total_energy_mev": 745.9559391835938,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.06736242884250475,
+        "avg_michel_prob": 0.16439521312713623
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 546,
+        "num_true_michel_hits": 53,
+        "num_predicted_michel_hits": 81,
+        "total_energy_mev": 655.2829682776563,
+        "michel_only_energy_mev": 33.96538024289551,
+        "purity": 0.09706959706959707,
+        "hit_level_michel_fraction": 0.14835164835164835,
+        "avg_michel_prob": 0.18985997140407562
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1546,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 2,
+        "total_energy_mev": 1258.5892244184377,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.00129366106080207,
+        "avg_michel_prob": 0.15237759053707123
+      }
+    ],
+    [],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1069,
+        "num_true_michel_hits": 43,
+        "num_predicted_michel_hits": 26,
+        "total_energy_mev": 753.2122703096876,
+        "michel_only_energy_mev": 33.58273651104981,
+        "purity": 0.040224508886810104,
+        "hit_level_michel_fraction": 0.02432179607109448,
+        "avg_michel_prob": 0.1627240777015686
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 486,
+        "num_true_michel_hits": 69,
+        "num_predicted_michel_hits": 61,
+        "total_energy_mev": 379.18987211968755,
+        "michel_only_energy_mev": 50.727592138300786,
+        "purity": 0.1419753086419753,
+        "hit_level_michel_fraction": 0.12551440329218108,
+        "avg_michel_prob": 0.1762130856513977
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1415,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 10,
+        "total_energy_mev": 1359.1737641959376,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.007067137809187279,
+        "avg_michel_prob": 0.15602201223373413
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 592,
+        "num_true_michel_hits": 72,
+        "num_predicted_michel_hits": 39,
+        "total_energy_mev": 453.8896775184375,
+        "michel_only_energy_mev": 49.92697394306641,
+        "purity": 0.12162162162162163,
+        "hit_level_michel_fraction": 0.06587837837837837,
+        "avg_michel_prob": 0.17148160934448242
+      },
+      {
+        "instance_id": 1,
+        "num_hits": 9,
+        "num_true_michel_hits": 2,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 7.801661392789307,
+        "michel_only_energy_mev": 2.412697306495972,
+        "purity": 0.2222222222222222,
+        "hit_level_michel_fraction": 0.1111111111111111,
+        "avg_michel_prob": 0.17502839863300323
+      },
+      {
+        "instance_id": 4,
+        "num_hits": 23,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 13.631516359484865,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.043478260869565216,
+        "avg_michel_prob": 0.16613999009132385
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 1,
+        "num_hits": 1639,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 6,
+        "total_energy_mev": 1114.6636879792188,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0036607687614399025,
+        "avg_michel_prob": 0.15120293200016022
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 733,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 537.3523209731251,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.001364256480218281,
+        "avg_michel_prob": 0.15136712789535522
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 528,
+        "num_true_michel_hits": 125,
+        "num_predicted_michel_hits": 107,
+        "total_energy_mev": 441.02715891656254,
+        "michel_only_energy_mev": 87.99690334073243,
+        "purity": 0.23674242424242425,
+        "hit_level_michel_fraction": 0.20265151515151514,
+        "avg_michel_prob": 0.19800248742103577
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 444,
+        "num_true_michel_hits": 27,
+        "num_predicted_michel_hits": 25,
+        "total_energy_mev": 594.0640089802345,
+        "michel_only_energy_mev": 22.089482243720706,
+        "purity": 0.060810810810810814,
+        "hit_level_michel_fraction": 0.05630630630630631,
+        "avg_michel_prob": 0.16542470455169678
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 1976,
+        "num_true_michel_hits": 18,
+        "num_predicted_michel_hits": 102,
+        "total_energy_mev": 1593.5349942043752,
+        "michel_only_energy_mev": 12.812369378916017,
+        "purity": 0.009109311740890687,
+        "hit_level_michel_fraction": 0.05161943319838057,
+        "avg_michel_prob": 0.16962730884552002
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 791,
+        "num_true_michel_hits": 67,
+        "num_predicted_michel_hits": 36,
+        "total_energy_mev": 564.4542018890626,
+        "michel_only_energy_mev": 41.46836864631348,
+        "purity": 0.08470290771175727,
+        "hit_level_michel_fraction": 0.045512010113780026,
+        "avg_michel_prob": 0.1668868213891983
+      },
+      {
+        "instance_id": 1,
+        "num_hits": 5,
+        "num_true_michel_hits": 2,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 1.3618464050204468,
+        "michel_only_energy_mev": 0.5704887035964966,
+        "purity": 0.4,
+        "hit_level_michel_fraction": 0.2,
+        "avg_michel_prob": 0.20567724108695984
+      }
+    ],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 395,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 4,
+        "total_energy_mev": 217.3137153669922,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.010126582278481013,
+        "avg_michel_prob": 0.1652950495481491
+      }
+    ],
+    [
+      {
+        "instance_id": 1,
+        "num_hits": 1622,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 983.8908471678126,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.0006165228113440197,
+        "avg_michel_prob": 0.15388333797454834
+      }
+    ],
+    [],
+    [
+      {
+        "instance_id": 0,
+        "num_hits": 354,
+        "num_true_michel_hits": 0,
+        "num_predicted_michel_hits": 1,
+        "total_energy_mev": 401.8717254008594,
+        "michel_only_energy_mev": 0.0,
+        "purity": 0.0,
+        "hit_level_michel_fraction": 0.002824858757062147,
+        "avg_michel_prob": 0.15549728274345398
+      }
+    ],
+    [],
+    []
+  ]
+}
