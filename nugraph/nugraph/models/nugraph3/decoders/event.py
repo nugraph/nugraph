@@ -1,15 +1,13 @@
 """NuGraph3 event decoder"""
 from typing import Any
+import tempfile
 import torch
 from torch import nn
 import torchmetrics as tm
 from torch_geometric.data import Batch
-from pytorch_lightning.loggers import WandbLogger
-import wandb
-import plotly.express as px
-import tempfile
-from ....util import RecallLoss
-from ..nugraph_types import Data
+from pytorch_lightning.loggers import Logger
+from ....util import ConfusionMatrixLogger, RecallLoss
+from ..types import Data
 
 class EventDecoder(nn.Module):
     """
@@ -28,7 +26,7 @@ class EventDecoder(nn.Module):
         super().__init__()
 
         # loss function
-        self.loss = RecallLoss()
+        self.loss = RecallLoss(num_classes=len(event_classes))
 
         # temperature parameter
         self.temp = nn.Parameter(torch.tensor(0.))
@@ -40,8 +38,9 @@ class EventDecoder(nn.Module):
         }
         self.recall = tm.Recall(**metric_args)
         self.precision = tm.Precision(**metric_args)
-        self.cm_recall = tm.ConfusionMatrix(normalize="true", **metric_args)
-        self.cm_precision = tm.ConfusionMatrix(normalize="pred", **metric_args)
+        self.f1 = tm.F1Score(**metric_args)
+        self.cm = tm.ConfusionMatrix(**metric_args)
+        self.cm_logger = ConfusionMatrixLogger(event_classes)
 
         # network
         self.net = nn.Linear(in_features=interaction_features,
@@ -70,56 +69,30 @@ class EventDecoder(nn.Module):
             metrics[f"event/loss-{stage}"] = loss
             metrics[f"event/recall-{stage}"] = self.recall(x, y)
             metrics[f"event/precision-{stage}"] = self.precision(x, y)
+            metrics[f"event/f1-{stage}"] = self.f1(x, y)
         if stage == "train":
             metrics["temperature/event"] = self.temp
         if stage in ["val", "test"]:
-            self.cm_recall.update(x, y)
-            self.cm_precision.update(x, y)
+            self.cm.update(x, y)
 
         # add inference output to graph object
         data["evt"].e = x.softmax(dim=1)
         if isinstance(data, Batch):
+            # pylint: disable=protected-access
             data._slice_dict["evt"]["e"] = data["evt"].ptr
             inc = torch.zeros(data.num_graphs, device=data["evt"].x.device)
             data._inc_dict["evt"]["e"] = inc
 
         return loss, metrics
 
-    def draw_matrix(self, cm: tm.ConfusionMatrix, label: str) -> wandb.Table:
-        """
-        Draw confusion matrix
-
-        Args:
-            cm: Confusion matrix object
-        """
-        confusion = cm.compute().cpu()
-        table = wandb.Table(columns=["plotly_figure"])
-        fig = px.imshow(
-            confusion, zmax=1, text_auto=True,
-            labels=dict(x="Predicted", y="True", color=label),
-            x=self.classes, y=self.classes)
-        with tempfile.NamedTemporaryFile() as f:
-            fig.write_html(f.name, auto_play=False)
-            table.add_data(wandb.Html(f.name))
-        return table
-
-    def on_epoch_end(self, logger: WandbLogger, stage: str,
-                     epoch: int) -> None:
+    def on_epoch_end(self, logger: Logger | list[Logger], stage: str,
+                     epoch: int) -> None: # pylint: disable=unused-argument
         """
         NuGraph3 decoder end-of-epoch callback function
 
         Args:
-            logger: Wandb logger object
+            logger: PyTorch Lightning logger object(s)
             stage: Training stage
             epoch: Training epoch index
         """
-        if not logger:
-            return
-
-        table = self.draw_matrix(self.cm_recall, "Recall")
-        wandb.log({f"event/recall-matrix-{stage}": table})
-        self.cm_recall.reset()
-
-        table = self.draw_matrix(self.cm_precision, "Precision")
-        wandb.log({f"event/precision-matrix-{stage}": table})
-        self.cm_precision.reset()
+        self.cm_logger.log("event", stage, self.cm, logger, epoch)

@@ -1,0 +1,31 @@
+event_classes:
+- cc_nue
+- cc_numu
+- cc_nutau
+- nc
+event_head: false
+filter_head: true
+hit_features: 64
+in_features: 5
+instance_features: 8
+instance_head: true
+interaction_features: 16
+lr: 0.001
+nexus_features: 16
+num_iters: 3
+planes:
+- u
+- v
+- y
+semantic_classes:
+- pion
+- muon
+- kaon
+- hadron
+- shower
+- michel
+- diffuse
+semantic_head: true
+spacepoint_head: false
+use_checkpointing: true
+vertex_head: false

@@ -1,0 +1,31 @@
+{
+  "dataset": "UBoone opendata",
+  "pr_version": "PR #145 (sklearn DBSCAN)",
+  "batches_info": {
+    "processed": 22035,
+    "skipped": 38
+  },
+  "instance_counts": {
+    "true_michel_particles": 4703,
+    "predicted_instances": 12214,
+    "validated_instances": 4419
+  },
+  "energy_stats": {
+    "true_mean": 40.354961087398095,
+    "true_std": 22.639121663329007,
+    "predicted_mean": 7.9179207388621125,
+    "predicted_std": 12.49259413083579,
+    "validated_mean": 20.06319923889424,
+    "validated_std": 17.709859767414706
+  },
+  "purity_stats": {
+    "true_mean": 0.30755265387070996,
+    "pred_mean": 0.1436361678619908,
+    "purity_distribution": {
+      "very_high": 955,
+      "high": 170,
+      "medium": 101,
+      "low": 3193
+    }
+  }
+}

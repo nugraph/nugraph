@@ -1,0 +1,30 @@
+{
+  "pr_version": "PR #145 (sklearn DBSCAN)",
+  "batches_info": {
+    "processed": 16527,
+    "skipped": 161
+  },
+  "instance_counts": {
+    "true_michel_particles": 3670,
+    "predicted_instances": 12442,
+    "validated_instances": 4640
+  },
+  "energy_stats": {
+    "true_mean": 40.2518847179825,
+    "true_std": 21.39141135777869,
+    "predicted_mean": 9.820268323905223,
+    "predicted_std": 14.491253038652594,
+    "validated_mean": 19.07411937900249,
+    "validated_std": 17.65146442229484
+  },
+  "purity_stats": {
+    "true_mean": 0.32244894046680356,
+    "pred_mean": 0.1464863343999756,
+    "purity_distribution": {
+      "very_high": 1024,
+      "high": 198,
+      "medium": 98,
+      "low": 3320
+    }
+  }
+}

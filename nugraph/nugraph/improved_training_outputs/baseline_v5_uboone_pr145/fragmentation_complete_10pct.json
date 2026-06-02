@@ -1,0 +1,42 @@
+{
+  "muon": {
+    "total_particles": 14050,
+    "average_fragmentation": 1.3834875444839858,
+    "distribution": {
+      "1_instance": 8922,
+      "2_instances": 4871,
+      "3_instances": 254,
+      "4+_instances": 3
+    },
+    "primary_cluster": {
+      "average_purity": 1.0,
+      "average_fraction": 0.8173129506053078,
+      "count": 14050
+    },
+    "secondary_clusters": {
+      "average_purity": 1.0,
+      "average_fraction": 0.22290330094002322,
+      "count": 5388
+    }
+  },
+  "michel": {
+    "total_particles": 3359,
+    "average_fragmentation": 1.217326585293242,
+    "distribution": {
+      "1_instance": 2649,
+      "2_instances": 690,
+      "3_instances": 20,
+      "4+_instances": 0
+    },
+    "primary_cluster": {
+      "average_purity": 1.0,
+      "average_fraction": 0.5361959734955091,
+      "count": 3359
+    },
+    "secondary_clusters": {
+      "average_purity": 1.0,
+      "average_fraction": 0.18506184546018523,
+      "count": 730
+    }
+  }
+}
