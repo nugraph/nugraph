@@ -1,6 +1,7 @@
 """NuGraph2 network architecture module"""
 import argparse
 import warnings
+import copy
 
 import torch
 from pytorch_lightning import LightningModule
@@ -14,9 +15,52 @@ from .decoders import SemanticDecoder, FilterDecoder
 from .transform import Transform
 
 from ...data import H5DataModule
+from ...util import InputNorm
 
 T = torch.Tensor
 TD = dict[str, T]
+
+class NuGraph2InferenceModule(torch.nn.Module):
+    """
+    Thin TorchScript-compatible wrapper around NuGraph2 for inference export.
+
+    Holds unwrapped (non-compiled) submodules and exposes a forward method
+    that can be scripted with torch.jit.script. Decoder calls are hardcoded
+    to avoid ABC/torchmetrics scripting issues.
+    """
+    planes: list[str]
+    semantic_classes: list[str]
+
+    def __init__(self, encoder, plane_net, nexus_net,
+                 semantic_decoder, filter_decoder,
+                 planes: list[str], semantic_classes: list[str], num_iters: int):
+        super().__init__()
+        self.encoder = encoder
+        self.plane_net = plane_net
+        self.nexus_net = nexus_net
+        self.semantic_decoder = semantic_decoder
+        self.filter_decoder = filter_decoder
+        self.planes = planes
+        self.semantic_classes = semantic_classes
+        self.num_iters: int = num_iters
+
+    def forward(self, x: dict[str, torch.Tensor],
+                edge_index_plane: dict[str, torch.Tensor],
+                edge_index_nexus: dict[str, torch.Tensor],
+                nexus: torch.Tensor,
+                batch: dict[str, torch.Tensor]) -> dict[str, dict[str, torch.Tensor]]:
+        m = self.encoder(x)
+        s = {p: x[p].detach().unsqueeze(1).expand(-1, len(self.semantic_classes), -1)
+             for p in self.planes}
+        for _ in range(self.num_iters):
+            for p in self.planes:
+                m[p] = torch.cat((m[p], s[p]), dim=-1)
+            self.plane_net(m, edge_index_plane)
+            self.nexus_net(m, edge_index_nexus, nexus)
+        ret: dict[str, dict[str, torch.Tensor]] = {}
+        ret.update(self.semantic_decoder(m, batch))
+        ret.update(self.filter_decoder(m, batch))
+        return ret
 
 class NuGraph2(LightningModule): # pylint: disable=too-many-instance-attributes
     """
@@ -64,17 +108,19 @@ class NuGraph2(LightningModule): # pylint: disable=too-many-instance-attributes
                                planes,
                                semantic_classes)
 
-        self.plane_net = PlaneNet(in_features,
-                                  planar_features,
-                                  len(semantic_classes),
-                                  planes,
-                                  checkpoint=checkpoint)
+        self.plane_net = torch.compile(PlaneNet(in_features,
+                                               planar_features,
+                                               len(semantic_classes),
+                                               planes,
+                                               checkpoint=checkpoint),
+                                      dynamic=True)
 
-        self.nexus_net = NexusNet(planar_features,
-                                  nexus_features,
-                                  len(semantic_classes),
-                                  planes,
-                                  checkpoint=checkpoint)
+        self.nexus_net = torch.compile(NexusNet(planar_features,
+                                                nexus_features,
+                                                len(semantic_classes),
+                                                planes,
+                                                checkpoint=checkpoint),
+                                       dynamic=True)
 
         self.decoders = []
 
@@ -98,11 +144,12 @@ class NuGraph2(LightningModule): # pylint: disable=too-many-instance-attributes
     def forward(self, x: TD, edge_index_plane: TD, edge_index_nexus: TD, # pylint: disable=arguments-differ,too-many-arguments,too-many-positional-arguments
                 nexus: T, batch: TD) -> TD:
         m = self.encoder(x)
+        # shortcut tensors: x[p] is constant across iterations, precompute once
+        s = {p: x[p].detach().unsqueeze(1).expand(-1, len(self.semantic_classes), -1)
+             for p in self.planes}
         for _ in range(self.num_iters):
-            # shortcut connect features
             for p in self.planes:
-                s = x[p].detach().unsqueeze(1).expand(-1, m[p].size(1), -1)
-                m[p] = torch.cat((m[p], s), dim=-1)
+                m[p] = torch.cat((m[p], s[p]), dim=-1)
             self.plane_net(m, edge_index_plane)
             self.nexus_net(m, edge_index_nexus, nexus)
         ret = {}
@@ -165,6 +212,11 @@ class NuGraph2(LightningModule): # pylint: disable=too-many-instance-attributes
         self.log('loss/train', total_loss, batch_size=batch.num_graphs, prog_bar=True, sync_dist=True)
         return total_loss
 
+    def on_train_epoch_end(self) -> None:
+        for module in self.modules():
+            if isinstance(module, InputNorm):
+                module.update = False
+
     def validation_step(self, batch) -> None: # pylint: disable=arguments-differ
         self.step(batch)
         total_loss = 0.
@@ -204,11 +256,41 @@ class NuGraph2(LightningModule): # pylint: disable=too-many-instance-attributes
                 total_steps=self.trainer.estimated_stepping_batches)
         return [optimizer], {'scheduler': onecycle, 'interval': 'step'}
 
+    def export(self) -> torch.jit.ScriptModule:
+        """
+        Export a TorchScript-compatible module for inference.
+
+        Unwraps torch.compile, freezes InputNorm statistics, and returns
+        a scripted NuGraph2InferenceModule ready for torch.jit.save.
+        """
+
+        semantic_decoder = copy.deepcopy(self.semantic_decoder)
+        filter_decoder = copy.deepcopy(self.filter_decoder)
+
+        for decoder in (semantic_decoder, filter_decoder):
+            del decoder.recall
+            del decoder.precision
+            del decoder.cm
+            del decoder.cm_logger
+            del decoder.loss_func
+
+        m = NuGraph2InferenceModule(
+            encoder=self.encoder,
+            plane_net=self.plane_net._orig_mod,
+            nexus_net=self.nexus_net._orig_mod,
+            semantic_decoder=semantic_decoder,
+            filter_decoder=filter_decoder,
+            planes=list(self.planes),
+            semantic_classes=list(self.semantic_classes),
+            num_iters=self.num_iters)
+        m.eval()
+        return torch.jit.script(m)
+
     @staticmethod
     def transform(planes: tuple[str]) -> Transform:
         """
         Return data transform for NuGraph2 model
-        
+
         Args:
             planes: tuple of detector plane names
         """

@@ -29,6 +29,7 @@ class RecallLoss(torch.nn.Module):
             sync_on_compute=True  # syncs TP/FN counts across GPUs before computing recall
         )
 
+    @torch.jit.unused
     def forward(self, x: Tensor, y: Tensor) -> Tensor:
         """
         RecallLoss forward pass
@@ -39,7 +40,7 @@ class RecallLoss(torch.nn.Module):
         """
         self.recall_metric = self.recall_metric.to(x.device)
         self.recall_metric.update(x, y)
-        weight = 1 - self.recall_metric.compute()
+        weight = (1 - self.recall_metric.compute()).to(dtype=x.dtype)
         self.recall_metric.reset()
 
         ce = F.cross_entropy(x, y, reduction="none",

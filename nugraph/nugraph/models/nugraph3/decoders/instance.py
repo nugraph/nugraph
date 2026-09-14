@@ -6,7 +6,7 @@ from torch import nn
 from torchmetrics.functional.clustering import adjusted_rand_score
 from torch_geometric.data import Batch
 from torch_geometric.utils import cumsum, unbatch
-from ....util import ObjCondensationLoss, RecallLoss
+from ....util import ObjConLoss, RecallLoss
 from ..types import Data, N_IT, E_H_IT, N_IP, E_H_IP
 
 class InstanceDecoder(nn.Module):
@@ -17,35 +17,40 @@ class InstanceDecoder(nn.Module):
     coordinates for each hit.
 
     Args:
-        hit_features: Number of hit node features
+        beta_features: Number of object condensation beta features
+        coord_features: Number of object condensation coordinate features
         instance_features: Number of instance features
+        semantic_classes: List of names of semantic classes
+        dbscan_eps: Epsilon hyperparameter for DBSCAN algorithm
+        particle_loss: Whether to compute particle loss term
     """
-    def __init__(self, hit_features: int, instance_features: int,
-                 particle_loss: bool = False):
+    def __init__(self, beta_features: int, coord_features: int,
+                 instance_features: int, semantic_classes: list[str],
+                 dbscan_eps: float = 0.3, particle_loss: bool = False):
         super().__init__()
 
         # loss function
-        self.loss = ObjCondensationLoss()
+        self.loss = ObjConLoss()
 
         # temperature parameter
         self.temp = nn.Parameter(torch.tensor(0.))
 
-        # beta MLP
+        # beta decoder
         self.beta_net = nn.Sequential(
-            nn.Linear(hit_features + 1, hit_features),
+            nn.Linear(beta_features + len(semantic_classes), beta_features),
             nn.Mish(),
-            nn.Linear(hit_features, 1),
+            nn.Linear(beta_features, 1),
             nn.Sigmoid(),
         )
 
-        # coordinate MLP
+        # coordinate decoder
         self.coord_net = nn.Sequential(
-            nn.Linear(hit_features + instance_features, hit_features),
+            nn.Linear(coord_features + len(semantic_classes), coord_features),
             nn.Mish(),
-            nn.Linear(hit_features, instance_features),
+            nn.Linear(coord_features, instance_features),
         )
 
-        self.dbscan = DBSCAN(eps=0.3, min_samples=15)
+        self.eps = dbscan_eps
         self.particle_loss = particle_loss
 
     # pylint: disable=arguments-differ
@@ -59,11 +64,10 @@ class InstanceDecoder(nn.Module):
         """
 
         h = data["hit"]
-        device = h.x.device
 
         # run network and add output to graph object
-        h.of = self.beta_net(torch.cat((h.x, h.of), dim=1)).squeeze(dim=-1)
-        h.ox = self.coord_net(torch.cat((h.x, h.ox), dim=1))
+        h.of = self.beta_net(torch.cat((h.of, h.x_semantic), dim=-1)).squeeze(dim=-1)
+        h.ox = self.coord_net(torch.cat((h.ox, h.x_semantic), dim=-1))
 
         if isinstance(data, Batch):
             # pylint: disable=protected-access
@@ -75,10 +79,7 @@ class InstanceDecoder(nn.Module):
         # calculate semantic loss to input to object condensation particle loss
         loss_semantic = None
         if (self.particle_loss):
-            x_semantic = h.x_semantic
-            y_semantic = h.y_semantic
-            semantic_loss_func = RecallLoss()
-            loss_semantic = semantic_loss_func(x_semantic, y_semantic)
+            loss_semantic = data.hit_loss()
 
         # calculate loss
         loss = self.loss(h.ox, h.of, data.y_i(), h.y_semantic,
@@ -98,47 +99,9 @@ class InstanceDecoder(nn.Module):
                 metrics[f"instance/particle-loss-{stage}"] = p
 
         if not self.training:
-            # add materialized instances
-            mask = torch.ones_like(h.of, dtype=torch.bool)
-            if hasattr(h, "x_filter"):
-                mask = mask & (h.x_filter > 0.5)
-            if hasattr(h, "x_semantic"):
-                mask = mask & (h.x_semantic.argmax(dim=1) != 6)
-            if isinstance(data, Batch):
-                x_ip, e_h_ip = [], []
-                for ox, m in zip(unbatch(h.ox, h.batch), unbatch(mask, h.batch)):
-                    x, e = self.materialize(ox, m)
-                    x_ip.append(x)
-                    e_h_ip.append(e)
 
-                # particle nodes
-                data[N_IP].x = torch.cat(x_ip, dim=0)
-                data[N_IP].batch = torch.cat(
-                    [torch.full((0,), i, dtype=torch.long, device=device) for i, x in enumerate(x_ip)])
-                data[N_IP].ptr = cumsum(torch.tensor([x.size(0) for x in x_ip], device=device))
-                data._slice_dict[N_IP] = {"x": data[N_IP].ptr} # pylint: disable=protected-access
-                data._inc_dict[N_IP] = { # pylint: disable=protected-access
-                    "x": torch.zeros(data.num_graphs, dtype=torch.long, device=device)
-                }
-
-                # particle edges
-                e_inc = torch.stack((h.ptr[:-1], data[N_IP].ptr[:-1]), dim=1).unsqueeze(2)
-                data[E_H_IP].edge_index = torch.cat([e + inc for e, inc in zip(e_h_ip, e_inc)], dim=1)
-                data._slice_dict[E_H_IP] = { # pylint: disable=protected-access
-                    "edge_index": cumsum(torch.tensor([e.size(1) for e in e_h_ip]))
-                }
-                data._inc_dict[E_H_IP] = {"edge_index": e_inc} # pylint: disable=protected-access
-
-                # calculate rand score per graph
-                rand = []
-                for l in data.to_data_list():
-                    mask = l["hit"].y_semantic >= 0
-                    rand.append(adjusted_rand_score(l.x_i()[mask], l.y_i()[mask]))
-                rand = torch.stack(rand).mean()
-
-            else:
-                data[N_IP].x, data[E_H_IP].edge_index = self.materialize(h.ox, mask)
-                rand = adjusted_rand_score(data.x_i(), data.y_i())
+            self.materialize(data)
+            rand = self.adjusted_rand_score(data, masked=False)
 
             if not -1. <= rand <= 1.:
                 raise RuntimeError(f"Adjusted Rand Score metric value {rand} is outside allowed range!")
@@ -151,8 +114,52 @@ class InstanceDecoder(nn.Module):
 
         return loss, metrics
 
-    def materialize(self, ox: torch.Tensor, mask: torch.Tensor) -> tuple[torch.Tensor]:
-        """Materialize instance embedding
+    def materialize(self, data: Data) -> None:
+        """Materialize a graph or batch
+
+        Args:
+            data: Graph data object
+        """
+
+        h = data["hit"]
+        device = h.x.device
+
+        mask = torch.ones_like(h.of, dtype=torch.bool)
+        if hasattr(h, "x_filter"):
+            mask = mask & (h.x_filter > 0.5)
+        if hasattr(h, "x_semantic"):
+            mask = mask & (h.x_semantic.argmax(dim=1) != 6)
+
+        if isinstance(data, Batch):
+            x_ip, e_h_ip = [], []
+            for ox, m in zip(unbatch(h.ox, h.batch), unbatch(mask, h.batch)):
+                x, e = self.dbscan(ox, m)
+                x_ip.append(x)
+                e_h_ip.append(e)
+
+            # particle nodes
+            data[N_IP].x = torch.cat(x_ip, dim=0)
+            data[N_IP].batch = torch.cat(
+                [torch.full((0,), i, dtype=torch.long, device=device) for i, x in enumerate(x_ip)])
+            data[N_IP].ptr = cumsum(torch.tensor([x.size(0) for x in x_ip], device=device))
+            data._slice_dict[N_IP] = {"x": data[N_IP].ptr} # pylint: disable=protected-access
+            data._inc_dict[N_IP] = { # pylint: disable=protected-access
+                "x": torch.zeros(data.num_graphs, dtype=torch.long, device=device)
+            }
+
+            # particle edges
+            e_inc = torch.stack((h.ptr[:-1], data[N_IP].ptr[:-1]), dim=1).unsqueeze(2)
+            data[E_H_IP].edge_index = torch.cat([e + inc for e, inc in zip(e_h_ip, e_inc)], dim=1)
+            data._slice_dict[E_H_IP] = { # pylint: disable=protected-access
+                "edge_index": cumsum(torch.tensor([e.size(1) for e in e_h_ip]))
+            }
+            data._inc_dict[E_H_IP] = {"edge_index": e_inc} # pylint: disable=protected-access
+
+        else:
+            data[N_IP].x, data[E_H_IP].edge_index = self.dbscan(h.ox, mask)
+
+    def dbscan(self, ox: torch.Tensor, mask: torch.Tensor) -> tuple[torch.Tensor]:
+        """Materialize instance embedding using DBSCAN
         
         Args:
             ox: object condensation embedding tensor
@@ -161,18 +168,39 @@ class InstanceDecoder(nn.Module):
 
         # if there are no signal hits to cluster, skip dbscan and return empty tensors
         if not mask.sum():
-            x_ip = torch.empty(0, 0, dtype=torch.float, device=ox.device)
+            x_ip = torch.empty(0, 0, dtype=ox.dtype, device=ox.device)
             e_h_ip = torch.empty(2, 0, dtype=torch.long, device=ox.device)
             return x_ip, e_h_ip
 
         i = torch.empty(ox.size(0), dtype=torch.long, device=ox.device).fill_(-1)
         arr = ox[mask].detach().to(torch.float32).cpu().numpy()
-        labels = self.dbscan.fit_predict(arr)
+        labels = DBSCAN(eps=self.eps).fit_predict(arr)
         i[mask] = torch.from_numpy(labels).to(device=ox.device, dtype=torch.long)
-        x_ip = torch.empty(i.max()+1, 0, dtype=torch.float, device=ox.device)
+        x_ip = torch.empty(i.max()+1, 0, dtype=ox.dtype, device=ox.device)
         mask = i > -1
         e_h_ip = torch.stack((torch.nonzero(mask).squeeze(1), i[mask])).long()
         return x_ip, e_h_ip
+
+    def adjusted_rand_score(self, data: Data, masked: bool = False) -> torch.Tensor:
+        """Calculate adjusted rand score for batch
+
+        Args:
+            data: Graph data object
+            masked: Whether to mask background hits
+        """
+        if isinstance(data, Batch):
+            data_list = data.to_data_list()
+        else:
+            data_list = [data]
+
+        rand = []
+        for d in data_list:
+            x, y = d.x_i(), d.y_i()
+            if masked:
+                mask = d["hit"].y_semantic >= 0
+                x, y = x[mask], y[mask]
+            rand.append(adjusted_rand_score(x, y))
+        return torch.stack(rand).mean()
 
     def on_epoch_end(self, logger: "WandbLogger", stage: str, epoch: int) -> None:
         """
