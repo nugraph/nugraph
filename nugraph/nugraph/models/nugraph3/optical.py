@@ -2,7 +2,7 @@
 import torch
 from pynuml.data import NuGraphData
 from .core import NuGraphBlock
-from .types import TD
+from .nugraph_types import TD
 
 class OpticalEncoder(torch.nn.Module):
     """
