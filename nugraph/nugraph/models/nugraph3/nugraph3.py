@@ -14,7 +14,7 @@ from .encoder import TPCEncoder
 from .core import NuGraphCore
 from .optical import OpticalEncoder, NuGraphOptical
 from .decoders import (SemanticDecoder, FilterDecoder, EventDecoder, VertexDecoder, InstanceDecoder,
-                       SpacepointDecoder)
+                       SpacepointDecoder, EnergyDecoder)
 
 from ...data import H5DataModule
 
@@ -43,6 +43,7 @@ class NuGraph3(LightningModule):
         vertex_head: Whether to enable vertex decoder
         instance_head: Whether to enable instance decoder
         spacepoint_head: Whether to enable spacepoint decoder
+        energy_head: Whether to enable energy decoder
         use_optical: Whether to perform message-passing in optical system
         dbscan_eps: Epsilon hyperparameter for DBSCAN algorithm
         particle_loss: Whether to include particle loss term for object condensation"
@@ -71,6 +72,7 @@ class NuGraph3(LightningModule):
                  vertex_head: bool = False,
                  instance_head: bool = False,
                  spacepoint_head: bool = False,
+                 energy_head: bool = False,
                  dbscan_eps: float = 0.3,
                  particle_loss: bool = False,
                  use_optical: bool = False,
@@ -142,6 +144,10 @@ class NuGraph3(LightningModule):
         if spacepoint_head:
             self.spacepoint_decoder = SpacepointDecoder(hit_features, len(planes))
             self.decoders.append(self.spacepoint_decoder)
+
+        if energy_head:
+            self.energy_decoder = EnergyDecoder(hit_features, len(planes))
+            self.decoders.append(self.energy_decoder)
 
         if not self.decoders:
             raise RuntimeError('At least one decoder head must be enabled!')
@@ -279,6 +285,8 @@ class NuGraph3(LightningModule):
                            help='Enable instance segmentation head')
         model.add_argument('--vertex', action='store_true',
                            help='Enable vertex regression head')
+        model.add_argument("--energy", action="store_true",
+                           help="Enable energy prediction head")
         model.add_argument("--spacepoint", action="store_true",
                            help="Enable spacepoint prediction head")
         model.add_argument("--dbscan-eps", type=float, default=0.3,
@@ -329,6 +337,7 @@ class NuGraph3(LightningModule):
             vertex_head=args.vertex,
             instance_head=args.instance,
             spacepoint_head=args.spacepoint,
+            energy_head=args.energy,
             dbscan_eps=args.dbscan_eps,
             particle_loss=args.particle_loss,
             use_optical=args.optical,

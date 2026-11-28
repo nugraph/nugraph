@@ -170,7 +170,7 @@ class CorrectedMichelEnergyAnalyzer:
             else:
                 probabilities = None
 
-            michel_mask = y_semantic == 3
+            michel_mask = y_semantic == 5
             michel_hit_indices = torch.where(michel_mask)[0]
 
             if len(michel_hit_indices) == 0:
@@ -193,9 +193,9 @@ class CorrectedMichelEnergyAnalyzer:
                 total_energy_mev = torch.sum(particle_energies) * 0.00580717
 
                 particle_semantic_labels = y_semantic[particle_hit_indices]
-                michel_fraction = torch.sum(particle_semantic_labels == 3).float() / len(particle_hit_indices)
+                michel_fraction = torch.sum(particle_semantic_labels == 5).float() / len(particle_hit_indices)
 
-                predicted_class_probs = {'MIP': 0.0, 'HIP': 0.0, 'Shower': 0.0, 'Michel': 0.0, 'Diffuse': 0.0}
+                predicted_class_probs = {'pion': 0.0, 'muon': 0.0, 'kaon': 0.0, 'hadron': 0.0, 'shower': 0.0, 'michel': 0.0, 'diffuse': 0.0}
                 predicted_max_class = 'Unknown'
                 would_be_predicted = False
 
@@ -204,17 +204,19 @@ class CorrectedMichelEnergyAnalyzer:
                     avg_class_probs = torch.mean(particle_probs, dim=0)
 
                     predicted_class_probs = {
-                        'MIP': avg_class_probs[0].item(),
-                        'HIP': avg_class_probs[1].item(),
-                        'Shower': avg_class_probs[2].item(),
-                        'Michel': avg_class_probs[3].item(),
-                        'Diffuse': avg_class_probs[4].item()
+                        'pion': avg_class_probs[0].item(),
+                        'muon': avg_class_probs[1].item(),
+                        'kaon': avg_class_probs[2].item(),
+                        'hadron': avg_class_probs[3].item(),
+                        'shower': avg_class_probs[4].item(),
+                        'michel': avg_class_probs[5].item(),
+                        'diffuse': avg_class_probs[6].item()
                     }
 
                     max_prob_class_idx = torch.argmax(avg_class_probs)
-                    class_names = ['MIP', 'HIP', 'Shower', 'Michel', 'Diffuse']
+                    class_names = ['pion', 'muon', 'kaon', 'hadron', 'shower', 'michel', 'diffuse']
                     predicted_max_class = class_names[max_prob_class_idx.item()]
-                    would_be_predicted = (max_prob_class_idx == 3)
+                    would_be_predicted = (max_prob_class_idx == 5)
 
                 cluster_info = {
                     'cluster_id': f'true_{particle_id}',
@@ -313,7 +315,7 @@ class CorrectedMichelEnergyAnalyzer:
                 avg_class_probs = torch.mean(instance_probs, dim=0)
 
                 max_prob_class = torch.argmax(avg_class_probs)
-                michel_class_idx = 3
+                michel_class_idx = 5
 
                 if max_prob_class == michel_class_idx:
                     avg_michel_prob = avg_class_probs[michel_class_idx]
@@ -325,7 +327,7 @@ class CorrectedMichelEnergyAnalyzer:
                     true_michel_fraction = 0.0
                     if 'y_semantic' in hit_store:
                         instance_gt_labels = hit_store['y_semantic'][instance_hits]
-                        true_michel_fraction = torch.sum(instance_gt_labels == 3).float() / len(instance_hits)
+                        true_michel_fraction = torch.sum(instance_gt_labels == 5).float() / len(instance_hits)
 
                     cluster_info = {
                         'cluster_id': f'pred_{instance_id.item()}',
@@ -333,11 +335,13 @@ class CorrectedMichelEnergyAnalyzer:
                         'num_hits': len(instance_hits),
                         'avg_michel_prob': avg_michel_prob.item(),
                         'all_class_probs': {
-                            'MIP': avg_class_probs[0].item(),
-                            'HIP': avg_class_probs[1].item(),
-                            'Shower': avg_class_probs[2].item(),
-                            'Michel': avg_class_probs[3].item(),
-                            'Diffuse': avg_class_probs[4].item()
+                            'pion': avg_class_probs[0].item(),
+                            'muon': avg_class_probs[1].item(),
+                            'kaon': avg_class_probs[2].item(),
+                            'hadron': avg_class_probs[3].item(),
+                            'shower': avg_class_probs[4].item(),
+                            'michel': avg_class_probs[5].item(),
+                            'diffuse': avg_class_probs[6].item()
                         },
                         'true_michel_fraction': true_michel_fraction.item(),
                         'cluster_type': 'predicted',
@@ -439,7 +443,7 @@ class CorrectedMichelEnergyAnalyzer:
             print("No labels available for confusion matrix")
             return None
         
-        class_names = ['MIP', 'HIP', 'Shower', 'Michel', 'Diffuse']
+        class_names = ['pion', 'muon', 'kaon', 'hadron', 'shower', 'michel', 'diffuse']
         
         cm = confusion_matrix(self.all_true_labels, self.all_pred_labels, 
                             labels=list(range(len(class_names))))
@@ -490,7 +494,7 @@ class CorrectedMichelEnergyAnalyzer:
                 percentage = 100 * count / len(predicted_classes)
                 print(f"     {class_name}: {count}/{len(predicted_classes)} ({percentage:.1f}%)")
             
-            michel_probs = [c['predicted_class_probs']['Michel'] for c in self.true_clusters]
+            michel_probs = [c['predicted_class_probs']['michel'] for c in self.true_clusters]
             print(f"   Average Michel probability for true Michel particles: {np.mean(michel_probs):.3f}")
             
         if self.validated_predicted_clusters:
@@ -562,35 +566,29 @@ class ImprovedMichelRegularizer:
                 truth_hit_indices = truth_edge_index[0]
                 truth_particle_indices = truth_edge_index[1]
                 
-                michel_mask = y_true == 3
-                michel_hit_indices_set = set(torch.where(michel_mask)[0].cpu().numpy().tolist())
+                michel_mask = y_true == 5
+                michel_hit_indices = torch.where(michel_mask)[0]
+                valid_bound_mask = (michel_hit_indices >= 0) & (michel_hit_indices <= max_hit_index)
+                michel_hit_indices = michel_hit_indices[valid_bound_mask]
                 
-                michel_particles = set()
-                for hit_idx in michel_hit_indices_set:
-                    if hit_idx < 0 or hit_idx > max_hit_index:
-                        continue
-                    hit_idx_tensor = torch.tensor([hit_idx], device=truth_hit_indices.device, dtype=truth_hit_indices.dtype)
-                    particle_mask = truth_hit_indices == hit_idx_tensor
-                    if torch.any(particle_mask):
-                        particle_id = truth_particle_indices[particle_mask][0]
-                        michel_particles.add(particle_id.item())
+                is_michel_edge = torch.isin(truth_hit_indices, michel_hit_indices)
+                michel_particles = torch.unique(truth_particle_indices[is_michel_edge]).tolist()
                 
                 for true_particle_id in michel_particles:
                     particle_mask = truth_particle_indices == true_particle_id
                     true_particle_hit_indices = truth_hit_indices[particle_mask]
                     
-                    if len(true_particle_hit_indices) == 0:
+                    if true_particle_hit_indices.numel() == 0:
                         continue
                     
-                    instance_assignments = []
-                    for true_hit in true_particle_hit_indices:
-                        true_hit_item = true_hit.item()
-                        if true_hit_item < 0 or true_hit_item > max_hit_index:
-                            continue
-                        pred_mask = hit_indices == true_hit
-                        if torch.any(pred_mask):
-                            assigned_instance = instance_indices[pred_mask][0]
-                            instance_assignments.append(assigned_instance.item())
+                    valid_hit_mask = (true_particle_hit_indices >= 0) & (true_particle_hit_indices <= max_hit_index)
+                    true_particle_hit_indices = true_particle_hit_indices[valid_hit_mask]
+                    
+                    if true_particle_hit_indices.numel() == 0:
+                        continue
+                    
+                    is_this_particle_edge = torch.isin(hit_indices, true_particle_hit_indices)
+                    instance_assignments = instance_indices[is_this_particle_edge].tolist()
                     
                     if len(instance_assignments) > 0:
                         num_unique_instances = len(set(instance_assignments))
@@ -619,7 +617,7 @@ class ImprovedMichelRegularizer:
                 avg_class_probs = torch.mean(instance_probs, dim=0)
                 
                 max_prob_class = torch.argmax(avg_class_probs)
-                michel_class_idx = 3
+                michel_class_idx = 5
                 
                 if max_prob_class == michel_class_idx:
                     michel_instances_processed += 1
@@ -638,7 +636,7 @@ class ImprovedMichelRegularizer:
                     true_michel_purity = 0.0
                     if y_true is not None:
                         instance_gt = y_true[instance_hits]
-                        true_michel_fraction = torch.sum(instance_gt == 3).float() / len(instance_hits)
+                        true_michel_fraction = torch.sum(instance_gt == 5).float() / len(instance_hits)
                         true_michel_purity = true_michel_fraction.item()
                         is_true_michel = true_michel_fraction > 0.5
                     
@@ -800,38 +798,32 @@ def track_fragmentation_stats(batch, frag_stats):
         if truth_hit_indices.numel() == 0 or pred_hit_indices.numel() == 0:
             return
         
-        michel_mask = y_true == 3
-        michel_hit_indices_set = set(torch.where(michel_mask)[0].cpu().numpy().tolist())
+        michel_mask = y_true == 5
+        michel_hit_indices = torch.where(michel_mask)[0]
+        valid_bound_mask = (michel_hit_indices >= 0) & (michel_hit_indices <= max_hit_index)
+        michel_hit_indices = michel_hit_indices[valid_bound_mask]
         
-        if len(michel_hit_indices_set) == 0:
+        if michel_hit_indices.numel() == 0:
             return
         
-        michel_particles = set()
-        for hit_idx in michel_hit_indices_set:
-            if hit_idx < 0 or hit_idx > max_hit_index:
-                continue
-            hit_idx_tensor = torch.tensor([hit_idx], device=truth_hit_indices.device, dtype=truth_hit_indices.dtype)
-            particle_mask = truth_hit_indices == hit_idx_tensor
-            if torch.any(particle_mask):
-                particle_id = truth_particle_indices[particle_mask][0]
-                michel_particles.add(particle_id.item())
+        is_michel_edge = torch.isin(truth_hit_indices, michel_hit_indices)
+        michel_particles = torch.unique(truth_particle_indices[is_michel_edge]).tolist()
         
         for true_particle_id in michel_particles:
             particle_mask = truth_particle_indices == true_particle_id
             true_particle_hit_indices = truth_hit_indices[particle_mask]
             
-            if len(true_particle_hit_indices) == 0:
+            if true_particle_hit_indices.numel() == 0:
                 continue
             
-            instance_assignments = []
-            for true_hit in true_particle_hit_indices:
-                true_hit_item = true_hit.item()
-                if true_hit_item < 0 or true_hit_item > max_hit_index:
-                    continue
-                pred_mask = pred_hit_indices == true_hit
-                if torch.any(pred_mask):
-                    assigned_instance = pred_instance_indices[pred_mask][0]
-                    instance_assignments.append(assigned_instance.item())
+            valid_hit_mask = (true_particle_hit_indices >= 0) & (true_particle_hit_indices <= max_hit_index)
+            true_particle_hit_indices = true_particle_hit_indices[valid_hit_mask]
+            
+            if true_particle_hit_indices.numel() == 0:
+                continue
+            
+            is_this_particle_edge = torch.isin(pred_hit_indices, true_particle_hit_indices)
+            instance_assignments = pred_instance_indices[is_this_particle_edge].tolist()
             
             if len(instance_assignments) > 0:
                 num_instances = len(set(instance_assignments))
@@ -869,6 +861,10 @@ def analyze_full_dataset(model, dataloader, output_dir, experiment_name):
             try:
                 batch = batch.to(device)
                 
+                # preserve raw hit features; the encoder overwrites h.x
+                # with the learned embedding during the forward pass
+                batch.get_node_store('hit').x_raw = batch.get_node_store('hit').x.clone()
+
                 model.forward(batch)
                 
                 hit_store = batch.get_node_store('hit')
@@ -1070,38 +1066,32 @@ class SimpleMetricsLogger:
             if truth_hit_indices.numel() == 0 or pred_hit_indices.numel() == 0:
                 return
             
-            michel_mask = y_true == 3
-            michel_hit_indices_set = set(torch.where(michel_mask)[0].cpu().numpy().tolist())
+            michel_mask = y_true == 5
+            michel_hit_indices = torch.where(michel_mask)[0]
+            valid_bound_mask = (michel_hit_indices >= 0) & (michel_hit_indices <= max_hit_index)
+            michel_hit_indices = michel_hit_indices[valid_bound_mask]
             
-            if len(michel_hit_indices_set) == 0:
+            if michel_hit_indices.numel() == 0:
                 return
             
-            michel_particles = set()
-            for hit_idx in michel_hit_indices_set:
-                if hit_idx < 0 or hit_idx > max_hit_index:
-                    continue
-                hit_idx_tensor = torch.tensor([hit_idx], device=truth_hit_indices.device, dtype=truth_hit_indices.dtype)
-                particle_mask = truth_hit_indices == hit_idx_tensor
-                if torch.any(particle_mask):
-                    particle_id = truth_particle_indices[particle_mask][0]
-                    michel_particles.add(particle_id.item())
+            is_michel_edge = torch.isin(truth_hit_indices, michel_hit_indices)
+            michel_particles = torch.unique(truth_particle_indices[is_michel_edge]).tolist()
             
             for true_particle_id in michel_particles:
                 particle_mask = truth_particle_indices == true_particle_id
                 true_particle_hit_indices = truth_hit_indices[particle_mask]
                 
-                if len(true_particle_hit_indices) == 0:
+                if true_particle_hit_indices.numel() == 0:
                     continue
                 
-                instance_assignments = []
-                for true_hit in true_particle_hit_indices:
-                    true_hit_item = true_hit.item()
-                    if true_hit_item < 0 or true_hit_item > max_hit_index:
-                        continue
-                    pred_mask = pred_hit_indices == true_hit
-                    if torch.any(pred_mask):
-                        assigned_instance = pred_instance_indices[pred_mask][0]
-                        instance_assignments.append(assigned_instance.item())
+                valid_hit_mask = (true_particle_hit_indices >= 0) & (true_particle_hit_indices <= max_hit_index)
+                true_particle_hit_indices = true_particle_hit_indices[valid_hit_mask]
+                
+                if true_particle_hit_indices.numel() == 0:
+                    continue
+                
+                is_this_particle_edge = torch.isin(pred_hit_indices, true_particle_hit_indices)
+                instance_assignments = pred_instance_indices[is_this_particle_edge].tolist()
                 
                 if len(instance_assignments) > 0:
                     num_instances = len(set(instance_assignments))
@@ -1209,12 +1199,12 @@ class SimpleMetricsLogger:
                     predictions = None
                     if 'x_semantic' in hit_store:
                         y_pred = torch.argmax(hit_store['x_semantic'], dim=1)
-                        michel_pred = torch.sum(y_pred == 3).item()
+                        michel_pred = torch.sum(y_pred == 5).item()
                         predictions = hit_store['x_semantic']
                     
                     if 'y_semantic' in hit_store:
                         y_true = hit_store['y_semantic']
-                        michel_gt = torch.sum(y_true == 3).item()
+                        michel_gt = torch.sum(y_true == 5).item()
                         
                         self.counters['total_michel_pred'] += michel_pred
                         self.counters['total_michel_gt'] += michel_gt
@@ -1359,8 +1349,16 @@ def configure():
     parser.add_argument('--learning-rate', type=float, default=0.001)
     parser.add_argument('--michel-reg-lambda', type=float, default=1.0)
     parser.add_argument('--target-energy', type=float, default=40.0)
-    parser.add_argument('--baseline', action='store_true', 
+    parser.add_argument('--baseline', action='store_true',
                        help='Run baseline training without energy regularization')
+    parser.add_argument('--no-lr-scheduler', action='store_true',
+                       help='Disable OneCycleLR scheduler')
+    parser.add_argument('--particle-loss', action='store_true',
+                       help='Enable object condensation particle loss term')
+    parser.add_argument('--energy', action='store_true',
+                       help='Enable energy prediction head')
+    parser.add_argument('--in-features', type=int, default=5,
+                       help='Number of input hit features')
     parser.add_argument('--resume-from-checkpoint', type=str, default=None)
     return parser.parse_args()
 
@@ -1434,9 +1432,11 @@ def train(args):
         metrics_logger.logger.info('Creating NuGraph3 model')
         if args.resume_from_checkpoint:
             metrics_logger.logger.info(f'Loading model from checkpoint: {args.resume_from_checkpoint}')
+            import os as _os_pc
             model = NuGraph3.load_from_checkpoint(
                 args.resume_from_checkpoint,
-                in_features=5,
+                strict=(_os_pc.environ.get('ENERGY_WEIGHTS_ONLY', '0') != '1'),
+                in_features=args.in_features,
                 hit_features=64,
                 nexus_features=16,
                 interaction_features=16,
@@ -1451,12 +1451,15 @@ def train(args):
                 vertex_head=False,
                 instance_head=True,
                 spacepoint_head=False,
+                energy_head=args.energy,
                 use_checkpointing=True,
-                lr=args.learning_rate
+                lr=args.learning_rate,
+                particle_loss=args.particle_loss,
+                no_one_cycle_sched=args.no_lr_scheduler
             )
         else:
             model = NuGraph3(
-                in_features=5,
+                in_features=args.in_features,
                 hit_features=64,
                 nexus_features=16,
                 interaction_features=16,
@@ -1471,8 +1474,11 @@ def train(args):
                 vertex_head=False,
                 instance_head=True,
                 spacepoint_head=False,
+                energy_head=args.energy,
                 use_checkpointing=True,
-                lr=args.learning_rate
+                lr=args.learning_rate,
+                particle_loss=args.particle_loss,
+                no_one_cycle_sched=args.no_lr_scheduler
             )
 
         def fix_sp_node_features(batch):
@@ -1539,6 +1545,10 @@ def train(args):
                 if torch.cuda.is_available():
                     batch = batch.to('cuda')
 
+                # preserve raw hit features; the encoder overwrites h.x with the
+                # learned embedding during the forward pass
+                batch.get_node_store('hit').x_raw = batch.get_node_store('hit').x.clone()
+
                 loss = original_training_step(batch, batch_idx)
                 reg_loss_val = 0.0
                 
@@ -1601,16 +1611,23 @@ def train(args):
             max_epochs=args.epochs,
             accelerator="gpu" if torch.cuda.is_available() else "cpu",
             devices=1,
-            callbacks=[checkpoint_callback, MemoryCleanupCallback(metrics_logger)],
-            logger=False,
+            callbacks=[checkpoint_callback, MemoryCleanupCallback(metrics_logger),
+                       pl.callbacks.LearningRateMonitor(logging_interval='step')],
+            logger=pl.loggers.TensorBoardLogger('improved_training_outputs', name=args.experiment_name),
             enable_progress_bar=True,
             deterministic=True
         )
 
+        import os as _os_pc
+        if _os_pc.environ.get('ENERGY_PER_CLASS') == '1' and _os_pc.environ.get('ENERGY_INIT_FROM_SHARED') == '1':
+            model.energy_decoder.init_per_class_from_shared()
+            metrics_logger.logger.info('Initialised per-class energy heads from the shared head')
         metrics_logger.logger.info(f"Starting training for {args.epochs} epochs")
         start_time = time.time()
 
-        if args.resume_from_checkpoint:
+        if args.resume_from_checkpoint and _os_pc.environ.get('ENERGY_WEIGHTS_ONLY', '0') == '1':
+            trainer.fit(model, nudata)
+        elif args.resume_from_checkpoint:
             trainer.fit(model, nudata, ckpt_path=args.resume_from_checkpoint)
         else:
             trainer.fit(model, nudata)

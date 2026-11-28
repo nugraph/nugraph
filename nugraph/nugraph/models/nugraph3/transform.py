@@ -83,6 +83,16 @@ class Transform(BaseTransform):
             data["hit"].y_position = data["hit"].c
             del data["hit"].c
 
+        # ensure particle truth fields are 1D, since events with a single
+        # particle are stored as scalars and cannot be collated when batching
+        if "particle-truth" in data.node_types:
+            part = data["particle-truth"]
+            for attr in ("momentum", "pdg_code", "g4_id"):
+                if attr in part.keys():
+                    v = part[attr]
+                    if isinstance(v, torch.Tensor) and not v.ndim:
+                        part[attr] = v.reshape([1])
+
         # ensure event truth labels have correct format
         evt = data["evt"]
         if not evt.y.ndim:
