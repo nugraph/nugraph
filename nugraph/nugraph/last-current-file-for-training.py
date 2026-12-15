@@ -75,6 +75,13 @@ plt.switch_backend('Agg')
 torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 
+class _PenaltyScheduler(pl.Callback):
+    def on_train_epoch_start(self, trainer, pl_module):
+        import os
+        start = int(os.environ.get("ENERGY_PENALTY_START_EPOCH", "0"))
+        os.environ["ENERGY_PENALTY_ACTIVE"] = "1" if trainer.current_epoch >= start else "0"
+        print(f"[penalty] epoch {trainer.current_epoch}: ENERGY_PENALTY_ACTIVE={os.environ['ENERGY_PENALTY_ACTIVE']}", flush=True)
+
 class MemoryCleanupCallback(pl.Callback):
     def __init__(self, metrics_logger):
         super().__init__()
@@ -1612,7 +1619,7 @@ def train(args):
             accelerator="gpu" if torch.cuda.is_available() else "cpu",
             devices=1,
             callbacks=[checkpoint_callback, MemoryCleanupCallback(metrics_logger),
-                       pl.callbacks.LearningRateMonitor(logging_interval='step')],
+                       pl.callbacks.LearningRateMonitor(logging_interval='step'), _PenaltyScheduler()],
             logger=pl.loggers.TensorBoardLogger('improved_training_outputs', name=args.experiment_name),
             enable_progress_bar=True,
             deterministic=True
@@ -1622,6 +1629,9 @@ def train(args):
         if _os_pc.environ.get('ENERGY_PER_CLASS') == '1' and _os_pc.environ.get('ENERGY_INIT_FROM_SHARED') == '1':
             model.energy_decoder.init_per_class_from_shared()
             metrics_logger.logger.info('Initialised per-class energy heads from the shared head')
+        if _os_pc.environ.get('ENERGY_SEPARATE_DECODERS') == '1' and _os_pc.environ.get('ENERGY_INIT_FROM_SHARED') == '1':
+            model.energy_decoder.init_separate_from_shared()
+            metrics_logger.logger.info('Initialised separate energy decoders from the shared decoder')
         metrics_logger.logger.info(f"Starting training for {args.epochs} epochs")
         start_time = time.time()
 

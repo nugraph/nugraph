@@ -9,6 +9,15 @@ from ....util import LogCoshLoss
 from ..nugraph_types import E_H_IT
 
 
+class _ClassEnergyDecoder(torch.nn.Module):
+    """Energy decoder of a single class: per-plane linear nets and its own loss temperature."""
+    def __init__(self, hit_features: int, num_planes: int):
+        super().__init__()
+        self.temp = torch.nn.Parameter(torch.tensor(0.))
+        self.net = torch.nn.ModuleList(
+            [torch.nn.Linear(hit_features, 1) for _ in range(num_planes)])
+
+
 class EnergyDecoder(torch.nn.Module):
     """
     NuGraph3 energy decoder module
@@ -41,12 +50,28 @@ class EnergyDecoder(torch.nn.Module):
             self.W = torch.nn.Parameter(torch.zeros(num_planes, n_cls, hit_features))
             self.b = torch.nn.Parameter(torch.zeros(num_planes, n_cls))
 
+        # optional: one complete decoder per class; only used when ENERGY_SEPARATE_DECODERS=1
+        self.separate = os.environ.get("ENERGY_SEPARATE_DECODERS", "0") == "1"
+        if self.separate:
+            n_dec = int(os.environ.get("ENERGY_NUM_CLASSES", str(num_classes)))
+            self.heads = torch.nn.ModuleList(
+                [_ClassEnergyDecoder(hit_features, num_planes) for _ in range(n_dec)])
+
     def init_per_class_from_shared(self) -> None:
         """Copy the shared per-plane head into every class head (call after loading a checkpoint)."""
         with torch.no_grad():
             for i, net in enumerate(self.net):
                 self.W[i].copy_(net.weight.reshape(1, -1).expand(self.W.shape[1], -1))
                 self.b[i].fill_(float(net.bias.reshape(-1)[0]))
+
+    def init_separate_from_shared(self) -> None:
+        """Copy the shared decoder (nets and temperature) into every class decoder (call after loading a checkpoint)."""
+        with torch.no_grad():
+            for head in self.heads:
+                for i, net in enumerate(self.net):
+                    head.net[i].weight.copy_(net.weight)
+                    head.net[i].bias.copy_(net.bias)
+                head.temp.copy_(self.temp)
 
     def forward(self, data: NuGraphData, stage: str = None) -> dict[str, Any]: # pylint: disable=arguments-differ
         """
@@ -63,13 +88,25 @@ class EnergyDecoder(torch.nn.Module):
         h.x_energy = torch.empty((h.num_nodes, 1), device=device, dtype=torch.float)
         if self.per_class:
             # training: route each hit to the head of its TRUE class; eval: PREDICTED class
-            if self.training:
+            if self.training or os.environ.get("ENERGY_ROUTE_TRUE", "0") == "1":
                 cls = h.y_semantic.clamp(min=0)
             else:
                 cls = h.x_semantic.argmax(dim=-1)
             cls = cls.clamp(max=self.W.shape[1] - 1)
             xin = h.x.detach() if os.environ.get("ENERGY_DETACH_EMBEDDING", "0") == "1" else h.x
-        for i, net in enumerate(self.net):
+        if self.separate:
+            if self.training:
+                cls = h.y_semantic.clamp(min=0)
+            else:
+                cls = h.x_semantic.argmax(dim=-1)
+            cls = cls.clamp(max=len(self.heads) - 1)
+            xin = h.x.detach() if os.environ.get("ENERGY_DETACH_EMBEDDING", "0") == "1" else h.x
+            for c, head in enumerate(self.heads):
+                for i, net in enumerate(head.net):
+                    m = (h.plane == i) & (cls == c)
+                    if m.any():
+                        h.x_energy[m] = net(xin[m])
+        for i, net in enumerate([] if self.separate else self.net):
             mask = h.plane == i
             if self.per_class:
                 z = xin[mask] @ self.W[i].T + self.b[i]
@@ -109,7 +146,20 @@ class EnergyDecoder(torch.nn.Module):
         y = y[mask].unsqueeze(-1)
         _t_min = float(os.environ.get("ENERGY_TEMP_MIN", "-1e9"))
         temp_clamped = torch.clamp(self.temp, min=_t_min, max=5.0)
-        loss = (-1 * temp_clamped).exp() * self.loss(x, y) + temp_clamped
+        cls_losses = {}
+        if self.separate:
+            cm = cls[mask]
+            loss = x.new_zeros(())
+            n_tot = max(int(cm.numel()), 1)
+            for c, head in enumerate(self.heads):
+                mc = cm == c
+                if mc.any():
+                    t_c = torch.clamp(head.temp, min=_t_min, max=5.0)
+                    l_c = (-1 * t_c).exp() * self.loss(x[mc], y[mc]) + t_c
+                    cls_losses[c] = l_c.detach()
+                    loss = loss + (mc.sum() / n_tot) * l_c
+        else:
+            loss = (-1 * temp_clamped).exp() * self.loss(x, y) + temp_clamped
         if michel_lambda > 0 and x_michel.numel() > 0:
             # extra regression term on truth-Michel hits, outside the learned weight
             loss = loss + michel_lambda * self.loss(x_michel, y_michel)
@@ -128,8 +178,8 @@ class EnergyDecoder(torch.nn.Module):
                 loss = loss + neg_lambda * torch.relu(-x_neg).mean()
 
         # cluster-level penalties: weighted mean over each Michel particle's hits
-        p_hinge = float(os.environ.get("ENERGY_PARTICLE_HINGE_LAMBDA", "0"))
-        p_neg = float(os.environ.get("ENERGY_PARTICLE_NEG_LAMBDA", "0"))
+        p_hinge = float(os.environ.get("ENERGY_PARTICLE_HINGE_LAMBDA", "0")) * float(os.environ.get("ENERGY_PENALTY_ACTIVE", "1"))
+        p_neg = float(os.environ.get("ENERGY_PARTICLE_NEG_LAMBDA", "0")) * float(os.environ.get("ENERGY_PENALTY_ACTIVE", "1"))
         eff_nhit = None
         if (p_hinge > 0 or p_neg > 0) and is_michel.any():
             p_cap = float(os.environ.get("ENERGY_MICHEL_CAP", "0.1"))
@@ -197,6 +247,9 @@ class EnergyDecoder(torch.nn.Module):
         metrics = {}
         if stage:
             metrics[f"energy/loss-{stage}"] = loss
+            _names = ["pion", "muon", "kaon", "hadron", "shower", "michel", "diffuse"]
+            for c, v in cls_losses.items():
+                metrics[f"energy/loss-{_names[c] if c < len(_names) else c}-{stage}"] = v
             diff = (x - y).abs()
             metrics[f"energy/resolution-{stage}"] = diff.mean()
             frac = diff / y.clamp(min=1e-3)
@@ -214,6 +267,10 @@ class EnergyDecoder(torch.nn.Module):
                 metrics[f"energy/michel-above-cap-{stage}"] = (x_michel > float(os.environ.get("ENERGY_MICHEL_CAP", "0.1"))).float().mean()
         if stage == "train":
             metrics["temperature/energy"] = self.temp
+            if self.separate:
+                _tn = ["pion", "muon", "kaon", "hadron", "shower", "michel", "diffuse"]
+                for c, head in enumerate(self.heads):
+                    metrics[f"temperature/energy-{_tn[c] if c < len(_tn) else c}"] = head.temp
 
         return loss, metrics
 

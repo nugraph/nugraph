@@ -5,6 +5,9 @@ from torch import Tensor
 import torch.nn.functional as F
 from torchmetrics.classification import MulticlassRecall
 
+import os as _os_rl
+
+
 class RecallLoss(torch.nn.Module):
     """
     Recall loss function
@@ -41,6 +44,10 @@ class RecallLoss(torch.nn.Module):
         self.recall_metric = self.recall_metric.to(x.device)
         self.recall_metric.update(x, y)
         weight = (1 - self.recall_metric.compute()).to(dtype=x.dtype)
+        _boost = float(_os_rl.environ.get('SEMANTIC_MICHEL_BOOST', '1.0'))
+        if _boost != 1.0:
+            weight = weight.clone()
+            weight[int(_os_rl.environ.get('SEMANTIC_MICHEL_INDEX', '5'))] *= _boost
         self.recall_metric.reset()
 
         ce = F.cross_entropy(x, y, reduction="none",
