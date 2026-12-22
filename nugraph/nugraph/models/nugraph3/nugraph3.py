@@ -233,14 +233,15 @@ class NuGraph3(LightningModule):
             return [optimizer], {'scheduler': onecycle, 'interval': 'step'}
 
     @staticmethod
-    def transform(planes: tuple[str]) -> Transform:
+    def transform(planes: tuple[str], pmt_knn: int = 5) -> Transform:
         """
         Return data transform for NuGraph3 model
 
         Args:
             planes: tuple of detector plane names
+            pmt_knn: Number of nearest neighbors for PMT-PMT edges
         """
-        return Transform(planes)
+        return Transform(planes, pmt_knn)
 
     @staticmethod
     def add_model_args(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
@@ -292,6 +293,8 @@ class NuGraph3(LightningModule):
                            help="Enable object condensation particle loss term")
         model.add_argument('--optical', action='store_true',
                            help='Enable optical hierarchy')
+        model.add_argument('--pmt-knn', type=int, default=5,
+                           help='Number of nearest neighbors for PMT-PMT edges')
         model.add_argument('--no-checkpointing', action='store_false',
                            dest="use_checkpointing",
                            help='Disable checkpointing during training')
