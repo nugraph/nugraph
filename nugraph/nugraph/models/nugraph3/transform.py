@@ -115,4 +115,12 @@ class Transform(BaseTransform):
                 if data[edge_type].edge_index.dim() == 1:
                     data[edge_type].edge_index = data[edge_type].edge_index.unsqueeze(1)
 
+        # drop ophit nodes with no pmt connection (currently disconnected).
+        # this must happen before batching, so that batches can be separated.
+        # revisit in case of new connections, e.g. ophit-ophit edges
+        # or a decoder reading ophit features
+        if ("ophit", "in", "pmt") in data.edge_types:
+            keep = data["ophit", "in", "pmt"].edge_index[0].unique()
+            data = data.subgraph({"ophit": keep})
+
         return data
