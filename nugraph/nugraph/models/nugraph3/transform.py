@@ -9,10 +9,12 @@ class Transform(BaseTransform):
     
     Args:
         planes: Tuple of detector plane names
+        pmt_knn: Number of nearest neighbors for PMT-PMT edges
     """
-    def __init__(self, planes: tuple[str]):
+    def __init__(self, planes: tuple[str], pmt_knn: int = 5):
         super().__init__()
         self.planes = planes
+        self.pmt_knn = pmt_knn
 
     def forward(self, data: NuGraphData) -> NuGraphData:
 
@@ -93,13 +95,13 @@ class Transform(BaseTransform):
         if not evt.y.ndim:
             evt.y = evt.y.reshape([1])
 
-        # construct pmt-pmt edges if not already present in the dataset
-        if "pmt" in data.node_types and ("pmt", "knn", "pmt") not in data.edge_types:
+        # construct pmt-pmt edges, replacing any already present in the dataset
+        if "pmt" in data.node_types:
             n_pmt = data["pmt"].pos.size(0)
             if n_pmt > 1:
                 distances = torch.cdist(data["pmt"].pos, data["pmt"].pos, p=2)
                 distances.fill_diagonal_(float("inf"))
-                knn = min(3, n_pmt - 1)
+                knn = min(self.pmt_knn, n_pmt - 1)
                 _, neighbor_idx = torch.topk(distances, knn, largest=False, dim=1)
                 source = torch.arange(n_pmt, dtype=torch.long).repeat_interleave(knn)
                 target = neighbor_idx.flatten()
