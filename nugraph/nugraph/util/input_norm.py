@@ -103,8 +103,9 @@ class InputNorm(torch.nn.Module):
         if dist.is_available() and dist.is_initialized():
             dist.all_reduce(s, op=dist.ReduceOp.SUM)
         n, s1, s2 = s[0], s[1:f+1], s[f+1:]
-        mean = s1 / n
-        var = (s2 - n * mean.square()) / (n - 1)
+        # an empty batch has no mean, and a single entry has zero variance
+        mean = s1 / n.clamp(min=1)
+        var = (s2 - n * mean.square()) / (n - 1).clamp(min=1)
         return n.long(), mean.float(), var.float()
 
     def forward(self, x: torch.Tensor) -> torch.Tensor: # pylint: disable=arguments-differ
@@ -121,15 +122,17 @@ class InputNorm(torch.nn.Module):
             n1, m1, v1 = self.norm.count, self.norm.mean, self.norm.var
             n2, m2, v2 = self.batch_stats(x)
 
-            n = n1 + n2
-            mean = ((n1*m1) + (n2*m2)) / n
-            d1 = v1 + (mean - m1).square()
-            d2 = v2 + (mean - m2).square()
-            var = ((n1*d1) + (n2*d2)) / n
+            # skip empty batches only after batch_stats, which every GPU must call
+            if n2 > 0:
+                n = n1 + n2
+                mean = ((n1*m1) + (n2*m2)) / n
+                d1 = v1 + (mean - m1).square()
+                d2 = v2 + (mean - m2).square()
+                var = ((n1*d1) + (n2*d2)) / n
 
-            self.norm.count.copy_(n)
-            self.norm.mean.copy_(mean)
-            self.norm.var.copy_(var)
+                self.norm.count.copy_(n)
+                self.norm.mean.copy_(mean)
+                self.norm.var.copy_(var)
 
 
         # return normalized tensor
