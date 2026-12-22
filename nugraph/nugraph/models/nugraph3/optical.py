@@ -112,6 +112,7 @@ class NuGraphOptical(torch.nn.Module):
             data["ophit", "in", "pmt"].edge_index)
 
         # message-passing from spacepoint to pmt
+        pmt_sp_edges = data["sp", "knn", "pmt"]
         if "edge_index" in pmt_sp_edges and pmt_sp_edges.edge_index.numel() > 0:
             data["pmt"].x = self.checkpoint(
                 self.nexus_to_pmt, (data["sp"].x, data["pmt"].x),
@@ -151,7 +152,6 @@ class NuGraphOptical(torch.nn.Module):
                 pmt_edges.edge_index[(1,0), :])
 
         # message-passing from pmt to spacepoint
-        pmt_sp_edges = data["sp", "knn", "pmt"]
         if "edge_index" in pmt_sp_edges and pmt_sp_edges.edge_index.numel() > 0:
             data["sp"].x = self.checkpoint(
                 self.pmt_to_nexus, (data["pmt"].x, data["sp"].x),
