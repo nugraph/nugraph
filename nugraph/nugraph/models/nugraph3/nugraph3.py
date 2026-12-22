@@ -17,6 +17,7 @@ from .decoders import (SemanticDecoder, FilterDecoder, EventDecoder, VertexDecod
                        SpacepointDecoder)
 
 from ...data import H5DataModule
+from ...util import InputNorm
 
 class NuGraph3(LightningModule):
     """
@@ -184,7 +185,12 @@ class NuGraph3(LightningModule):
 
     def on_train_epoch_end(self) -> None:
         # stop updating running average for feature norm
-        self.tpc_encoder.input_norm.update = False
+        for module in self.modules():
+            if isinstance(module, InputNorm):
+                module.update = False
+
+    def on_load_checkpoint(self, checkpoint: dict) -> None:
+        InputNorm.upgrade_checkpoint(self, checkpoint)
 
     def validation_step(self,
                         batch,
@@ -229,14 +235,15 @@ class NuGraph3(LightningModule):
             return [optimizer], {'scheduler': onecycle, 'interval': 'step'}
 
     @staticmethod
-    def transform(planes: tuple[str]) -> Transform:
+    def transform(planes: tuple[str], pmt_knn: int = 5) -> Transform:
         """
         Return data transform for NuGraph3 model
 
         Args:
             planes: tuple of detector plane names
+            pmt_knn: Number of nearest neighbors for PMT-PMT edges
         """
-        return Transform(planes)
+        return Transform(planes, pmt_knn)
 
     @staticmethod
     def add_model_args(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
@@ -250,7 +257,8 @@ class NuGraph3(LightningModule):
         model.add_argument('--num-iters', type=int, default=5,
                            help='Number of message-passing iterations')
         model.add_argument('--in-feats', type=int, default=5,
-                           help='Number of input node features')
+                           help=('Number of input node features (5 for planar '
+                                 'graph files, 6 for hierarchical graph files)'))
         model.add_argument('--hit-feats', type=int, default=128,
                            help='Hidden dimensionality of hit convolutions')
         model.add_argument('--nexus-feats', type=int, default=32,
@@ -287,6 +295,8 @@ class NuGraph3(LightningModule):
                            help="Enable object condensation particle loss term")
         model.add_argument('--optical', action='store_true',
                            help='Enable optical hierarchy')
+        model.add_argument('--pmt-knn', type=int, default=5,
+                           help='Number of nearest neighbors for PMT-PMT edges')
         model.add_argument('--no-checkpointing', action='store_false',
                            dest="use_checkpointing",
                            help='Disable checkpointing during training')

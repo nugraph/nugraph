@@ -18,7 +18,6 @@ def bug(number: int, text: str):
     return pytest.mark.xfail(strict=True, reason=f"bug {number}: {text}")
 
 
-@bug(7, "label() range check references an undefined name `label` instead of `idx`")
 @pytest.mark.parametrize("labeller, name", [
     (StandardLabels(), "pion"),
     (FlavorLabels(), "cc_nue"),
@@ -26,6 +25,14 @@ def bug(number: int, text: str):
 ])
 def test_label_lookup(labeller, name):
     assert labeller.label(0) == name
+
+
+@pytest.mark.parametrize("labeller", [StandardLabels(), FlavorLabels(), PDKLabels()])
+def test_label_out_of_range(labeller):
+    """label() rejects indices outside the class list"""
+    for idx in (-1, len(labeller.labels)):
+        with pytest.raises(Exception, match="out of range"):
+            labeller.label(idx)
 
 
 def test_label_index_round_trip():
@@ -104,8 +111,6 @@ def shuffled_event(seed: int = 0) -> tuple[FakeEvent, dict[int, int]]:
     return FakeEvent(tables), truth
 
 
-@bug(6, "truth hit->particle edges use hit_id as the node index, "
-        "so labels are wrong whenever hit rows are not ordered by hit_id")
 def test_truth_edges_follow_hit_rows():
     """Each hit node's true particle must match its own hit_id's energy deposit"""
     evt, truth = shuffled_event()
@@ -113,6 +118,21 @@ def test_truth_edges_follow_hit_rows():
                                 lower_bound=1)
     _, data = producer(evt)
     assert data is not None
+    y_i = data.y_i()
+    g4 = data["particle-truth"].g4_id
+    for row, hit_id in enumerate(data["hit"].id.tolist()):
+        assert int(g4[y_i[row]]) == truth[hit_id], f"hit row {row} (hit_id {hit_id})"
+
+
+def test_truth_edges_with_dropped_hits():
+    """Hits missing from the hit table (eg. filtered out) do not shift other hits' labels"""
+    evt, truth = shuffled_event()
+    hits = evt._tables["hit_table"] # pylint: disable=protected-access
+    evt._tables["hit_table"] = hits[hits.hit_id % 5 != 0] # pylint: disable=protected-access
+    producer = HitGraphProducer(FakeFile(), semantic_labeller=fake_labeller,
+                                lower_bound=1)
+    _, data = producer(evt)
+    assert data["hit"].num_nodes == (hits.hit_id % 5 != 0).sum()
     y_i = data.y_i()
     g4 = data["particle-truth"].g4_id
     for row, hit_id in enumerate(data["hit"].id.tolist()):
@@ -132,3 +152,27 @@ def test_truth_edges_with_ordered_hits():
     for row, hit_id in enumerate(data["hit"].id.tolist()):
         assert int(g4[y_i[row]]) == truth[hit_id]
     assert torch.equal(data["hit"].id, torch.arange(data["hit"].num_nodes))
+
+
+def test_invisible_hits_are_unlabelled():
+    """Hits from a particle labelled invisible get semantic label -1, not the invisible index"""
+    evt, truth = shuffled_event()
+    particles = evt._tables["particle_table"] # pylint: disable=protected-access
+    particles["type"] = [13, 22] # a photon that leaves the detector is invisible
+    labeller = StandardLabels()
+    producer = HitGraphProducer(FakeFile(), semantic_labeller=labeller, lower_bound=1)
+    _, data = producer(evt)
+    for hit_id, y in zip(data["hit"].id.tolist(), data["hit"].y_semantic.tolist()):
+        assert y == (labeller.muon if truth[hit_id] == 1 else -1)
+
+
+def test_labelling_error_skips_event(capsys):
+    """An exception in the labeller skips the event instead of stopping processing"""
+    def broken_labeller(_):
+        raise RuntimeError("unknown process")
+    broken_labeller.labels = fake_labeller.labels
+    evt, _ = shuffled_event()
+    producer = HitGraphProducer(FakeFile(), semantic_labeller=broken_labeller,
+                                lower_bound=1)
+    assert producer(evt) == (evt.name, None)
+    assert "unknown process" in capsys.readouterr().out

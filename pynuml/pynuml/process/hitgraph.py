@@ -131,7 +131,13 @@ class HitGraphProducer(ProcessorBase):
 
         # get labels for each particle
         if self.semantic_labeller:
-            particles = self.semantic_labeller(evt['particle_table'])
+
+            try:
+                particles = self.semantic_labeller(evt['particle_table'])
+            except Exception as exc: # pylint: disable=broad-exception-caught
+                print(f"exception occurred during particle labelling for event {evt.name}: {exc}")
+                return evt.name, None
+
             try:
                 hits = hits.merge(particles, on='g4_id', how='left')
             except:
@@ -212,7 +218,11 @@ class HitGraphProducer(ProcessorBase):
 
         # truth information
         if self.semantic_labeller:
-            data["hit"].y_semantic = torch.tensor(hits['semantic_label'].fillna(-1).values).long()
+            # "invisible" is used inside the labeller, but is not a semantic class
+            semantic = hits['semantic_label'].fillna(-1)
+            if "invisible" in self.semantic_labeller.labels:
+                semantic[semantic == self.semantic_labeller.labels.index("invisible")] = -1
+            data["hit"].y_semantic = torch.tensor(semantic.values).long()
 
             # each hit is associated with an instance via the g4_id
             # we define the particle truth node store as all true particles
@@ -225,10 +235,10 @@ class HitGraphProducer(ProcessorBase):
             # TODO: draw edges from particles to their parents
 
             # draw edges from hits to particle instances
-            edges = hits[["hit_id", "instance_g4_id"]].rename(columns={"instance_g4_id": "g4_id"})
+            edges = hits[["index_2d", "instance_g4_id"]].rename(columns={"instance_g4_id": "g4_id"})
             edges = edges.dropna()
             edges = edges.merge(particles[["g4_id"]].reset_index(names="particle_id"), on="g4_id")
-            edges = torch.tensor(edges[["hit_id", "particle_id"]].values.transpose()).long()
+            edges = torch.tensor(edges[["index_2d", "particle_id"]].values.transpose()).long()
             data["hit", "cluster-truth", "particle-truth"].edge_index = edges
 
             if self.filter_true_particles:
@@ -277,21 +287,6 @@ class HitGraphProducer(ProcessorBase):
             edge1 = torch.squeeze(edge1[:,mask])
             data["ophit", "in", "pmt"].edge_index = edge1.long()
 
-            # pmt to pmt edges
-            n_pmt = data["pmt"].pos.size(0)
-            if n_pmt > 1:
-                distances = torch.cdist(data["pmt"].pos, data["pmt"].pos, p=2)
-                distances.fill_diagonal_(float('inf'))
-                knn = min(3, n_pmt - 1)
-                _, neighbor_idx = torch.topk(distances, knn, largest=False, dim=1)
-                source = torch.arange(n_pmt, dtype=torch.long).repeat_interleave(knn)
-                target = neighbor_idx.flatten()
-                edge4 = torch.stack((source, target), dim=0)
-                edge4 = torch.cat((edge4, edge4.flip(0)), dim=1)
-            else:
-                edge4 = torch.empty((2, 0), dtype=torch.long)
-            data["pmt", "knn", "pmt"].edge_index = edge4
-
             # pmt to flash edges
             edge2 = torch.tensor(sum_pe[["sumpe_id", "flash_id"]].values.transpose())
             data["pmt", "in", "flash"].edge_index = edge2.long()
@@ -306,6 +301,7 @@ class HitGraphProducer(ProcessorBase):
             # spacepoint to pmt edges
             spacepoints_nodes = torch.tensor(spacepoints[["position_y", "position_z"]].values)
             n_sp = spacepoints_nodes.size(0)
+            n_pmt = data["pmt"].pos.size(0)
             if n_sp == 0 or n_pmt == 0:
                 edges = torch.empty((2, 0), dtype=torch.long)
             else:

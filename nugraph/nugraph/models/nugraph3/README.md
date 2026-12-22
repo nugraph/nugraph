@@ -136,3 +136,114 @@ labellers; InputNorm freeze flag and Parameters; BalanceSampler with
 
 **Run.** `pytest -rx nugraph/tests pynuml/tests`, and
 `pytest --runxfail --tb=short ...` to watch each bug fail.
+
+## 02 Object condensation loss independent of batch size
+
+**What.** Two OC fixes (Phase 0 bugs 2 and 3).
+- The potential term built a hit x condensation-point matrix over the whole
+  batch, so hits were repelled by particles in *other* events. It is now
+  masked to same-event pairs, using the hit `batch` vector.
+- `RecallLoss(reduction="none")` divided each hit's loss by the number of
+  valid hits, so the particle loss shrank as the batch grew. It now returns
+  unnormalised per-hit losses; the normalisation (and its DDP average) moves to
+  `RecallLoss.n_valid()`. The semantic loss value is unchanged.
+
+**Effect** (synthetic event, 1 / 2 / 4 copies in one batch): potential 2.28 /
+5.19 / 11.0 before, 2.28 / 2.28 / 2.28 after; particle loss 1.6e-2 / 8.0e-3 /
+4.0e-3 before, 1.25 each after; semantic loss 2.50 each, before and after.
+
+**Training evidence.** None yet. The single-event potential is unchanged, but
+in training batches the cross-event repulsion disappears, which changes its
+balance against the other losses. With `--particle-loss` (off by default) that
+term is now ~100x larger, on the cross-entropy scale. No controlled training
+comparison exists: the nexus runs below do not train the hit-level instance
+head. A before/after comparison of instance ARI is still to be run.
+
+**Notes.** The dense matrix is still built and then masked, so memory use is
+unchanged; computing it event by event can follow once profiled.
+`test_potential_repels_within_event_only` (suggested by Andrii) checks both
+directions: within-event repulsion stays, cross-event repulsion goes.
+
+## 03 Truth hit-particle edges from the hit row
+
+**What.** pynuml's `HitGraphProducer` used each hit's `hit_id` as its node
+index in the hit -> particle truth edges. That holds only while the hit table
+is dense and ordered by `hit_id`. The edges now use the row index, as the
+nexus edges already do (Phase 0 bug 6).
+
+**Evidence.** The 40 MicroBooNE test-file events give identical truth edges
+before and after (`hit_id` equals the row in every event), so existing files
+are unaffected. The fix matters for other detectors' files and any hit
+filtering. Tests shuffle the hit rows and drop every fifth hit; the old code
+gives wrong or out-of-range particles.
+
+## 04 InputNorm statistics in buffers, freeze flag saved
+
+**What.** `InputNorm` kept its running mean, variance and count as
+Parameters, so the optimizer saw them, DDP never synchronised them (each rank
+normalised with its own shard's statistics), and the freeze flag was not saved
+(after `--resume` or a fine-tune the statistics kept updating). Now
+(Phase 0 bug 9):
+- the statistics are buffers with the **same state-dict keys**;
+- the freeze flag is a saved bool buffer (`input_norm.frozen`); a checkpoint
+  without it counts as frozen when `count > 0`;
+- under DDP the batch count, sum and sum of squares are all-reduced in
+  float64 until the statistics freeze;
+- the variance starts at 1, so the norm is the identity before any data.
+
+**Checkpoint compatibility.** Old checkpoints load with `strict=True`, and
+`--resume` of an old run works: `InputNorm.upgrade_checkpoint` (called from
+`on_load_checkpoint` in NuGraph2 and NuGraph3) drops the statistics from the
+saved optimizer state. New checkpoints do not load strictly into old code.
+
+**Evidence.** Tests: save/load round trip; old-format checkpoints; old
+optimizer state; TorchScript export; two gloo ranks on CPU gather the same
+statistics as one process. A real old NuGraph3 checkpoint loads strictly and
+resumes. Not tested: a multi-GPU NCCL run.
+
+## 05 scripts/test.py runs end to end
+
+**What.** `scripts/test.py` called `Model.transform()` without the planes and
+failed before reading data; pandas also no longer takes the HDF5 key
+positionally. The data module now builds the transform (as in `train.py`),
+`to_hdf` gets `key="hits"`, and `--num-workers` and `--featext` are passed on
+(Phase 0 bug 10).
+
+**Use.** `scripts/test.py --checkpoint model.ckpt --data-path graphs.gnn.h5
+--outfile out.h5` writes one row per hit of the test split: ids, plane,
+coordinates, true labels, predicted class and scores, filter score, instance
+outputs when present, run/subrun/event.
+
+**Evidence.** `test_test_script_runs` trains a tiny checkpoint and runs the
+script on synthetic events; it also ran by hand on graphs made from the LFS
+MicroBooNE test file.
+
+## 06 Seeded train/validation/test split
+
+**What.** `generate_samples` (called by `scripts/merge.py`) drew the split
+unseeded, so a test set could not be reproduced. It now takes `seed`
+(default 0), and `merge.py --seed`. `PositionFeatures` overrode `__call__`
+instead of `forward`, which current torch_geometric rejects, so it is fixed
+too: without it `generate_samples` could not finish.
+
+**Compatibility.** Splits are stored in the file; existing files keep theirs
+until the split is regenerated.
+
+**Evidence.** `test_data_module.py`: sizes 36/2/2 from 40 events, every event
+in one split, same seed same split, different seed different split.
+
+## 07 Labeller label(), invisible hits, labelling errors
+
+**What.** Three pynuml labeller fixes (Phase 0 bug 7):
+1. A labeller exception skips the event instead of stopping processing.
+   This is V Hewes's commit from `v/michel-filter-decoder`, with authorship kept.
+2. `label()` in StandardLabels, FlavorLabels and PDKLabels compared the
+   method, not the index, so every call raised. This ports Soamasina Herilala
+   Razafinime's StandardLabels fix to all three (credited).
+3. Hits of neutral particles that leave the detector got the `invisible`
+   class, one past the last semantic class. They now get -1, like other
+   unlabelled hits, following Soamasina's fix (credited).
+
+**Evidence.** On the MicroBooNE test file no hit is invisible, so graphs are
+unchanged. Tests cover each fix; the old code fails them with label 7 and a
+`NameError`.

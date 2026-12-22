@@ -57,7 +57,7 @@ def train(args, Model):
     nudata = Data(args.data_path, batch_size=args.batch_size,
                   model=Model, shuffle=args.shuffle,
                   balance_frac=args.balance_frac, num_workers=args.num_workers,
-                  featext=args.featext)
+                  featext=args.featext, pmt_knn=getattr(args, "pmt_knn", None))
 
     if args.resume:
         model = Model.load_from_checkpoint(args.resume)

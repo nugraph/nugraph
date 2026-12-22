@@ -27,8 +27,12 @@ class NuGraphDataModule(LightningDataModule):
                  num_workers: int = 8,
                  shuffle: str = 'random',
                  balance_frac: float = 0.1,
-                 featext: bool = False):
+                 featext: bool = False,
+                 pmt_knn: int = None):
         super().__init__()
+
+        # record in training logs and checkpoints
+        self.save_hyperparameters("pmt_knn")
 
         # for this HDF5 dataloader, worker processes slow things down
         # so we silence PyTorch Lightning's warnings
@@ -94,7 +98,8 @@ class NuGraphDataModule(LightningDataModule):
 
         transform = []
         if model:
-            transform.append(model.transform(planes=self.planes))
+            kwargs = {} if pmt_knn is None else {"pmt_knn": pmt_knn}
+            transform.append(model.transform(planes=self.planes, **kwargs))
         if self.featext:
             transform.append(FeatureExtension(planes=self.planes))
         transform = Compose(transform) if transform else None
@@ -104,12 +109,23 @@ class NuGraphDataModule(LightningDataModule):
         self.test_dataset = NuGraphDataset(self.filename, test_samples, transform)
 
     @staticmethod
-    def generate_samples(data_path: str):
+    def generate_samples(data_path: str, seed: int = 0):
+        """
+        Draw train, validation and test splits and store them in the file
+
+        Files that already hold splits keep them until this is run again.
+
+        Args:
+            data_path: Graph file to split
+            seed: Random seed, so the same file always gives the same splits
+        """
         with h5py.File(data_path) as f:
             samples = list(f['dataset'].keys())
         split = int(0.05 * len(samples))
         splits = [ len(samples)-(2*split), split, split ]
-        train, val, test = torch.utils.data.random_split(samples, splits)
+        generator = torch.Generator().manual_seed(seed)
+        train, val, test = torch.utils.data.random_split(samples, splits,
+                                                         generator=generator)
 
         with h5py.File(data_path, "r+") as f:
             for name in [ 'train', 'validation', 'test' ]:

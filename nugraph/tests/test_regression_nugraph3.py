@@ -8,7 +8,10 @@ whoever fixes the bug removes the marker in the same PR.
 import importlib.util
 import pathlib
 
+import h5py
+import pandas as pd
 import pytest
+import pytorch_lightning as pl
 import torch
 from torch_geometric.data import Batch
 
@@ -19,7 +22,7 @@ from nugraph.util import FeatureExtension, InputNorm, ObjConLoss
 from pynuml.data import NuGraphData
 
 from synthetic import (EVENT_CLASSES, IN_FEATURES, PLANES, SEMANTIC_CLASSES,
-                       make_batch)
+                       make_batch, make_event)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
@@ -78,9 +81,7 @@ DUPLICATE_INVARIANT = [
     "vertex/loss-val",
     "spacepoint/loss-val",
     "instance/bkg-loss-val",
-    pytest.param("instance/potential-loss-val", marks=bug(
-        2, "OC potential is a dense hit x particle matrix over the whole batch, "
-           "so hits are repelled by particles in other events")),
+    "instance/potential-loss-val",
 ]
 
 
@@ -93,8 +94,6 @@ def test_loss_invariant_to_duplicating_event(key):
     torch.testing.assert_close(double[key], single[key], rtol=1e-4, atol=1e-6)
 
 
-@bug(3, "RecallLoss already divides each hit's loss by the number of hits, "
-        "and l_p averages again, so the term scales as 1/N_hits")
 def test_particle_loss_invariant_to_batch_size():
     """The OC particle-loss term must not shrink as the batch grows"""
     model = build_model(particle_loss=True)
@@ -102,6 +101,16 @@ def test_particle_loss_invariant_to_batch_size():
     _, double, _ = evaluate(model, 0, 0)
     torch.testing.assert_close(double["instance/particle-loss-val"],
                                single["instance/particle-loss-val"], rtol=1e-4, atol=1e-6)
+
+
+def test_potential_repels_within_event_only():
+    """Hits are repelled by other particles in their own event, not in other events"""
+    x = torch.tensor([[0.0], [0.5], [0.2], [0.7]]) # events [0, 0, 1, 1], one hit per particle
+    f = torch.full((4,), 0.5)
+    idx = torch.arange(4)
+    v = ObjConLoss().l_v(x, f, idx, idx, idx, 4, torch.tensor([0, 0, 1, 1]))
+    q = torch.tensor(0.5).atanh().square() + 0.5
+    torch.testing.assert_close(v, 0.5 * q.square())
 
 
 @bug("OC loss", "a true particle with no hits makes scatter_max return an "
@@ -178,7 +187,6 @@ def test_materialize_batch_vector():
                                torch.tensor([0, 0, 0, 1, 1, 1]))
 
 
-@bug(9, "the update flag is a plain attribute, so a resumed run starts updating again")
 def test_input_norm_freeze_survives_checkpoint():
     """Freezing the input norm must survive a save and reload"""
     norm = InputNorm(3)
@@ -188,11 +196,115 @@ def test_input_norm_freeze_survives_checkpoint():
     assert restored.update is False
 
 
-@bug(9, "running stats are Parameters, so DDP never broadcasts them and "
-        "the optimiser receives them")
 def test_input_norm_stats_are_buffers():
     """Running normalization statistics must be buffers, not parameters"""
     assert not list(InputNorm(3).parameters())
+
+
+def trained_input_norm() -> InputNorm:
+    """An InputNorm that has seen one batch and been frozen"""
+    norm = InputNorm(3)
+    norm.train()
+    norm(torch.randn(50, 3, generator=torch.Generator().manual_seed(0)) * 4 + 2)
+    norm.update = False
+    return norm
+
+
+def test_input_norm_round_trip(tmp_path):
+    """A saved and reloaded norm keeps its statistics and stays frozen in training"""
+    norm = trained_input_norm()
+    torch.save(norm.state_dict(), tmp_path / "norm.pt")
+    restored = InputNorm(3)
+    restored.load_state_dict(torch.load(tmp_path / "norm.pt"))
+    for key in ("mean", "var", "count"):
+        torch.testing.assert_close(restored.norm[key], norm.norm[key])
+    restored.train()
+    restored(torch.randn(20, 3) + 10)
+    for key in ("mean", "var", "count"):
+        torch.testing.assert_close(restored.norm[key], norm.norm[key])
+
+
+class OldInputNorm(torch.nn.Module): # pylint: disable=too-few-public-methods
+    """InputNorm as it was saved before bug 9: a ParameterDict and no frozen flag"""
+    def __init__(self, num_features: int, count: int):
+        super().__init__()
+        self.norm = torch.nn.ParameterDict({
+            "mean": torch.nn.Parameter(torch.arange(num_features).float(), requires_grad=False),
+            "var": torch.nn.Parameter(torch.full((num_features,), 4.), requires_grad=False),
+            "count": torch.nn.Parameter(torch.full((1,), count), requires_grad=False)})
+
+
+@pytest.mark.parametrize("count, frozen", [(100, True), (0, False)])
+def test_input_norm_loads_old_checkpoint(tmp_path, count, frozen):
+    """Checkpoints written before bug 9 load strictly; trained statistics count as frozen"""
+    torch.save(OldInputNorm(3, count).state_dict(), tmp_path / "old.pt")
+    norm = InputNorm(3)
+    norm.load_state_dict(torch.load(tmp_path / "old.pt"))
+    torch.testing.assert_close(norm.norm["mean"], torch.tensor([0., 1., 2.]))
+    torch.testing.assert_close(norm.norm["var"], torch.full((3,), 4.))
+    assert norm.update is not frozen
+    assert bool(norm.frozen) is frozen
+
+
+def test_input_norm_upgrades_old_optimizer_state():
+    """Optimizer state saved while the statistics were parameters can resume training"""
+    def model(norm: torch.nn.Module) -> torch.nn.Module:
+        m = torch.nn.Module()
+        m.input_norm = norm
+        m.net = torch.nn.Linear(3, 2)
+        return m
+    old = model(OldInputNorm(3, 10))
+    optimizer = torch.optim.AdamW(old.parameters())
+    old.net(torch.randn(4, 3)).sum().backward()
+    optimizer.step()
+    expected = optimizer.state[old.net.weight]["exp_avg"].clone()
+    checkpoint = {"state_dict": old.state_dict(),
+                  "optimizer_states": [optimizer.state_dict()]}
+    new = model(InputNorm(3))
+    InputNorm.upgrade_checkpoint(new, checkpoint)
+    new.load_state_dict(checkpoint["state_dict"])
+    optimizer = torch.optim.AdamW(new.parameters())
+    optimizer.load_state_dict(checkpoint["optimizer_states"][0])
+    torch.testing.assert_close(optimizer.state[new.net.weight]["exp_avg"], expected)
+
+
+def test_input_norm_scriptable():
+    """NuGraph2.export scripts the encoder, so InputNorm must stay TorchScript-compatible"""
+    norm = trained_input_norm().eval()
+    x = torch.randn(5, 3)
+    torch.testing.assert_close(torch.jit.script(norm)(x), norm(x))
+
+
+def test_input_norm_identity_before_data():
+    """Before any statistics are gathered (sanity check) the norm passes inputs through"""
+    x = torch.randn(10, 3)
+    torch.testing.assert_close(InputNorm(3).eval()(x), x, atol=1e-4, rtol=1e-4)
+
+
+def ddp_input_norm(rank: int, init: str, x: torch.Tensor, out: str):
+    """Update an InputNorm with one rank's half of the batch under a gloo process group"""
+    torch.distributed.init_process_group("gloo", init_method=init, rank=rank, world_size=2)
+    norm = InputNorm(x.size(1)).train()
+    for chunk in x.split(40):
+        norm(chunk.chunk(2)[rank])
+    torch.save(norm.state_dict(), f"{out}.{rank}")
+    torch.distributed.destroy_process_group()
+
+
+def test_input_norm_ddp_matches_single_process(tmp_path):
+    """Two ranks, each seeing half of every batch, gather the same statistics as one process"""
+    x = torch.randn(120, 3, generator=torch.Generator().manual_seed(0)) * 3 + 5
+    out = str(tmp_path / "norm")
+    torch.multiprocessing.spawn(ddp_input_norm, nprocs=2,
+                                args=(f"file://{tmp_path}/pg", x, out))
+    single = InputNorm(3).train()
+    for chunk in x.split(40):
+        single(chunk)
+    torch.testing.assert_close(single.norm["mean"], x.mean(dim=0))
+    for rank in range(2):
+        state = torch.load(f"{out}.{rank}")
+        for key in ("mean", "var", "count"):
+            torch.testing.assert_close(state[f"norm.{key}"], single.norm[key])
 
 
 def load_script(name: str):
@@ -244,6 +356,47 @@ def test_train_passes_precision_to_trainer(monkeypatch, tmp_path):
 def test_train_accepts_fp16_precision(monkeypatch, tmp_path):
     kwargs = trainer_kwargs(monkeypatch, tmp_path, ["--precision", "16-mixed"])
     assert kwargs.get("precision") == "16-mixed"
+
+
+def write_graph_file(path: pathlib.Path, n_events: int = 4) -> None:
+    """Write synthetic events to a NuGraph graph file: one test event, one validation event"""
+    names = [f"r0_sr0_evt{i}" for i in range(n_events)]
+    with h5py.File(path, "w") as f:
+        for i, name in enumerate(names):
+            data = make_event(i)
+            data["metadata"].run = 0
+            data["metadata"].subrun = 0
+            data["metadata"].event = i
+            data.save(f, f"dataset/{name}")
+        f["planes"] = list(PLANES)
+        f["semantic_classes"] = list(SEMANTIC_CLASSES)
+        f["event_classes"] = list(EVENT_CLASSES)
+        f["gen"] = torch.tensor([2])
+        f["samples/train"] = names[2:]
+        f["samples/validation"] = names[1:2]
+        f["samples/test"] = names[:1]
+        f["datasize/train"] = [1] * (n_events - 2)
+
+
+def test_test_script_runs(monkeypatch, tmp_path):
+    """scripts/test.py runs inference from a checkpoint and writes a hit table"""
+    write_graph_file(tmp_path / "graphs.h5")
+    model = build_model()
+    trainer = pl.Trainer(accelerator="cpu", logger=False, max_epochs=0)
+    trainer.strategy.connect(model)
+    trainer.save_checkpoint(tmp_path / "model.ckpt")
+
+    script = load_script("test")
+    monkeypatch.setattr("sys.argv", [
+        "test.py", "--checkpoint", str(tmp_path / "model.ckpt"),
+        "--data-path", str(tmp_path / "graphs.h5"),
+        "--outfile", str(tmp_path / "out.h5"), "--num-workers", "0"])
+    script.test(script.configure())
+
+    df = pd.read_hdf(tmp_path / "out.h5", "hits")
+    assert len(df) == make_event(0)["hit"].id.numel()
+    assert (df.event == 0).all()
+    assert {"x_semantic", "x_filter", "i", *SEMANTIC_CLASSES} <= set(df.columns)
 
 
 @bug("BalanceSampler", "with balance_frac=0 the loop variable idx is never defined")
