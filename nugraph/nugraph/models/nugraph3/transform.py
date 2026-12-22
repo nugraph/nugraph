@@ -95,6 +95,11 @@ class Transform(BaseTransform):
         if not evt.y.ndim:
             evt.y = evt.y.reshape([1])
 
+        # flashes seen by a single PMT can have their y and z widths (columns 7
+        # and 9) stored as -999. their true width is zero
+        if "flash" in data.node_types:
+            data["flash"].x[:, [7, 9]] = data["flash"].x[:, [7, 9]].clamp(min=0)
+
         # construct pmt-pmt edges, replacing any already present in the dataset
         if "pmt" in data.node_types:
             n_pmt = data["pmt"].pos.size(0)
