@@ -10,7 +10,7 @@ from pynuml.data import NuGraphData
 PLANES = ("u", "v", "y")
 SEMANTIC_CLASSES = ("MIP", "HIP", "shower", "michel", "diffuse")
 EVENT_CLASSES = ("numu", "nue", "nc")
-IN_FEATURES = 8 # pos (2) + integral, rms, tpc, plane, proj, drift
+IN_FEATURES = 6 # integral, rms, tpc, plane, proj, drift
 
 
 def make_event(seed: int = 0, hits_per_plane: int = 30, n_particles: int = 4,

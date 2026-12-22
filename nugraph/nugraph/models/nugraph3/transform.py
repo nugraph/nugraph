@@ -52,6 +52,11 @@ class Transform(BaseTransform):
             for p in self.planes:
                 del data[p]
 
+            # concatenate position tensor onto node features. the hierarchical
+            # format already includes the position in the node features
+            h = data["hit"]
+            h.x = torch.cat((h.pos, h.x), dim=-1)
+
             # add true instance nodes
             if hasattr(data["hit"], "y_instance"):
                 y = data["hit"].y_instance
@@ -87,10 +92,6 @@ class Transform(BaseTransform):
         evt = data["evt"]
         if not evt.y.ndim:
             evt.y = evt.y.reshape([1])
-
-        # concatenate position tensor onto node features
-        h = data["hit"]
-        h.x = torch.cat((h.pos, h.x), dim=-1)
 
         # construct pmt-pmt edges if not already present in the dataset
         if "pmt" in data.node_types and ("pmt", "knn", "pmt") not in data.edge_types:
