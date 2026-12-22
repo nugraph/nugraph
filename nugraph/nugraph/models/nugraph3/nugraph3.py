@@ -254,7 +254,8 @@ class NuGraph3(LightningModule):
         model.add_argument('--num-iters', type=int, default=5,
                            help='Number of message-passing iterations')
         model.add_argument('--in-feats', type=int, default=5,
-                           help='Number of input node features')
+                           help=('Number of input node features (5 for planar '
+                                 'graph files, 6 for hierarchical graph files)'))
         model.add_argument('--hit-feats', type=int, default=128,
                            help='Hidden dimensionality of hit convolutions')
         model.add_argument('--nexus-feats', type=int, default=32,
