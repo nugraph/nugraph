@@ -1,6 +1,7 @@
 """NuGraph optical convolution module"""
 import torch
 from pynuml.data import NuGraphData
+from ...util import InputNorm
 from .core import NuGraphBlock
 from .types import TD
 
@@ -20,6 +21,9 @@ class OpticalEncoder(torch.nn.Module):
         super().__init__()
 
         # hardcode optical features pending redesign
+        self.ophit_norm = InputNorm(8)
+        self.pmt_norm = InputNorm(4)
+        self.flash_norm = InputNorm(10)
         self.ophit_net = torch.nn.Linear(8, ophit_features)
         self.pmt_net = torch.nn.Linear(4, pmt_features)
         self.flash_net = torch.nn.Linear(10, flash_features)
@@ -31,9 +35,9 @@ class OpticalEncoder(torch.nn.Module):
         Args:
             data: Graph data object
         """
-        data["ophit"].x = self.ophit_net(data["ophit"].x)
-        data["pmt"].x = self.pmt_net(data["pmt"].x)
-        data["flash"].x = self.flash_net(data["flash"].x)
+        data["ophit"].x = self.ophit_net(self.ophit_norm(data["ophit"].x))
+        data["pmt"].x = self.pmt_net(self.pmt_norm(data["pmt"].x))
+        data["flash"].x = self.flash_net(self.flash_norm(data["flash"].x))
 
 class NuGraphOptical(torch.nn.Module):
     """
