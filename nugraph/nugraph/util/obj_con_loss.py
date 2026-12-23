@@ -43,7 +43,8 @@ class ObjConLoss(torch.nn.Module):
             p = torch.tensor(0., dtype=dtype, device=device)
         else:
             # clamp in float32: same bf16 atanh saturation guard as in l_v
-            xi = f[~bkg_mask].float().clamp(-0.99999, 0.99999).atanh().square()
+            # the minimum weight q_min keeps this term from driving all betas to zero
+            xi = f[~bkg_mask].float().clamp(-0.99999, 0.99999).atanh().square() + self.q_min
             xi_sum = xi.sum()
             p = (l_p[~bkg_mask] * xi[:, None]).sum() / xi_sum if xi_sum > 0 else torch.tensor(0., dtype=dtype, device=device)
         return p
@@ -64,8 +65,9 @@ class ObjConLoss(torch.nn.Module):
         # determine which hit is the condensation point for each true instance,
         # and get beta values (f_centers) and hit indices (centers)
         e_h, e_p = e_true
-        f_centers = torch.zeros(n_true, dtype=dtype, device=device)
-        f_centers, centers = scatter_max(f[e_h], e_p, out=f_centers)
+        # the maximum is taken over each particle's own hits, so its index is a
+        # valid hit even if all their betas are zero
+        f_centers, centers = scatter_max(f[e_h], e_p, dim_size=n_true)
         centers = e_h[centers]
 
         bkg_mask = (y_i == -1)
