@@ -9,10 +9,12 @@ class Transform(BaseTransform):
     
     Args:
         planes: Tuple of detector plane names
+        pmt_knn: Number of nearest neighbors for PMT-PMT edges
     """
-    def __init__(self, planes: tuple[str]):
+    def __init__(self, planes: tuple[str], pmt_knn: int = 5):
         super().__init__()
         self.planes = planes
+        self.pmt_knn = pmt_knn
 
     def forward(self, data: NuGraphData) -> NuGraphData:
 
@@ -52,6 +54,11 @@ class Transform(BaseTransform):
             for p in self.planes:
                 del data[p]
 
+            # concatenate position tensor onto node features. the hierarchical
+            # format already includes the position in the node features
+            h = data["hit"]
+            h.x = torch.cat((h.pos, h.x), dim=-1)
+
             # add true instance nodes
             if hasattr(data["hit"], "y_instance"):
                 y = data["hit"].y_instance
@@ -88,17 +95,18 @@ class Transform(BaseTransform):
         if not evt.y.ndim:
             evt.y = evt.y.reshape([1])
 
-        # concatenate position tensor onto node features
-        h = data["hit"]
-        h.x = torch.cat((h.pos, h.x), dim=-1)
+        # flashes seen by a single PMT can have their y and z widths (columns 7
+        # and 9) stored as -999. their true width is zero
+        if "flash" in data.node_types:
+            data["flash"].x[:, [7, 9]] = data["flash"].x[:, [7, 9]].clamp(min=0)
 
-        # construct pmt-pmt edges if not already present in the dataset
-        if "pmt" in data.node_types and ("pmt", "knn", "pmt") not in data.edge_types:
+        # construct pmt-pmt edges, replacing any already present in the dataset
+        if "pmt" in data.node_types:
             n_pmt = data["pmt"].pos.size(0)
             if n_pmt > 1:
                 distances = torch.cdist(data["pmt"].pos, data["pmt"].pos, p=2)
                 distances.fill_diagonal_(float("inf"))
-                knn = min(3, n_pmt - 1)
+                knn = min(self.pmt_knn, n_pmt - 1)
                 _, neighbor_idx = torch.topk(distances, knn, largest=False, dim=1)
                 source = torch.arange(n_pmt, dtype=torch.long).repeat_interleave(knn)
                 target = neighbor_idx.flatten()
@@ -114,5 +122,13 @@ class Transform(BaseTransform):
             if edge_type in data.edge_types:
                 if data[edge_type].edge_index.dim() == 1:
                     data[edge_type].edge_index = data[edge_type].edge_index.unsqueeze(1)
+
+        # drop ophit nodes with no pmt connection (currently disconnected).
+        # this must happen before batching, so that batches can be separated.
+        # revisit in case of new connections, e.g. ophit-ophit edges
+        # or a decoder reading ophit features
+        if ("ophit", "in", "pmt") in data.edge_types:
+            keep = data["ophit", "in", "pmt"].edge_index[0].unique()
+            data = data.subgraph({"ophit": keep})
 
         return data

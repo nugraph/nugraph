@@ -1,6 +1,7 @@
 """NuGraph optical convolution module"""
 import torch
 from pynuml.data import NuGraphData
+from ...util import InputNorm
 from .core import NuGraphBlock
 from .types import TD
 
@@ -20,6 +21,9 @@ class OpticalEncoder(torch.nn.Module):
         super().__init__()
 
         # hardcode optical features pending redesign
+        self.ophit_norm = InputNorm(8)
+        self.pmt_norm = InputNorm(4)
+        self.flash_norm = InputNorm(10)
         self.ophit_net = torch.nn.Linear(8, ophit_features)
         self.pmt_net = torch.nn.Linear(4, pmt_features)
         self.flash_net = torch.nn.Linear(10, flash_features)
@@ -31,17 +35,9 @@ class OpticalEncoder(torch.nn.Module):
         Args:
             data: Graph data object
         """
-        # drop ophit nodes with no pmt connection (currently disconnected).
-        # revisit in case of new connections, e.g. ophit-ophit edges
-        # or a decoder reading ophit features
-        edge_index = data["ophit", "in", "pmt"].edge_index
-        keep, inverse = edge_index[0].unique(sorted=True, return_inverse=True)
-        data["ophit"].x = data["ophit"].x[keep]
-        data["ophit", "in", "pmt"].edge_index = torch.stack((inverse, edge_index[1]), dim=0)
-
-        data["ophit"].x = self.ophit_net(data["ophit"].x)
-        data["pmt"].x = self.pmt_net(data["pmt"].x)
-        data["flash"].x = self.flash_net(data["flash"].x)
+        data["ophit"].x = self.ophit_net(self.ophit_norm(data["ophit"].x))
+        data["pmt"].x = self.pmt_net(self.pmt_norm(data["pmt"].x))
+        data["flash"].x = self.flash_net(self.flash_norm(data["flash"].x))
 
 class NuGraphOptical(torch.nn.Module):
     """
@@ -112,6 +108,7 @@ class NuGraphOptical(torch.nn.Module):
             data["ophit", "in", "pmt"].edge_index)
 
         # message-passing from spacepoint to pmt
+        pmt_sp_edges = data["sp", "knn", "pmt"]
         if "edge_index" in pmt_sp_edges and pmt_sp_edges.edge_index.numel() > 0:
             data["pmt"].x = self.checkpoint(
                 self.nexus_to_pmt, (data["sp"].x, data["pmt"].x),
@@ -151,7 +148,6 @@ class NuGraphOptical(torch.nn.Module):
                 pmt_edges.edge_index[(1,0), :])
 
         # message-passing from pmt to spacepoint
-        pmt_sp_edges = data["sp", "knn", "pmt"]
         if "edge_index" in pmt_sp_edges and pmt_sp_edges.edge_index.numel() > 0:
             data["sp"].x = self.checkpoint(
                 self.pmt_to_nexus, (data["pmt"].x, data["sp"].x),

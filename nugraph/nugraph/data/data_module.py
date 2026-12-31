@@ -27,8 +27,12 @@ class NuGraphDataModule(LightningDataModule):
                  num_workers: int = 8,
                  shuffle: str = 'random',
                  balance_frac: float = 0.1,
-                 featext: bool = False):
+                 featext: bool = False,
+                 pmt_knn: int = None):
         super().__init__()
+
+        # record in training logs and checkpoints
+        self.save_hyperparameters("pmt_knn")
 
         # for this HDF5 dataloader, worker processes slow things down
         # so we silence PyTorch Lightning's warnings
@@ -94,7 +98,8 @@ class NuGraphDataModule(LightningDataModule):
 
         transform = []
         if model:
-            transform.append(model.transform(planes=self.planes))
+            kwargs = {} if pmt_knn is None else {"pmt_knn": pmt_knn}
+            transform.append(model.transform(planes=self.planes, **kwargs))
         if self.featext:
             transform.append(FeatureExtension(planes=self.planes))
         transform = Compose(transform) if transform else None
